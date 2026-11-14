@@ -34,6 +34,14 @@ def units_in_stock(blood_group, component):
     return flt(total[0].total) if total else 0
 
 
+def short_blood_group(doc, method=None):
+    """Blood Availability Check (validate): Fetch From wuxuu Patient-ka ka keenaa magaca dheer
+    ("A Negative"); Select-ku wuxuu aqbalaa kan gaaban ("A-") -> u beddel ka hor inta aan la hubin."""
+    value = doc.get("blood_group")
+    if value:
+        doc.blood_group = fit_select(doc.doctype, "blood_group", value)
+
+
 class BloodRequest(Document):
 
     # Server Script hore: "Blood Request - Create Availability Check" (After Insert)

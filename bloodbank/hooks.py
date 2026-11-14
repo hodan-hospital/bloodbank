@@ -114,6 +114,10 @@ app_license = "MIT"
 # }
 
 doc_events = {
+	"Blood Availability Check": {
+		# "A Negative" (Patient) -> "A-" (Select-ka Availability Check)
+		"validate": "bloodbank.bloodbank.doctype.blood_request.blood_request.short_blood_group",
+	},
 	"Cross_Matching": {
 		"on_update": "bloodbank.api.on_cross_matching_update",
 	},
