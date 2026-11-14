@@ -155,7 +155,7 @@ class BBWorkbench {
 			</div>
 			<div class="wb-foot">
 				<span class="wb-ago">${wbIcon("clock", 12)}${wbEsc(c.ago)}</span>
-				<a class="wb-act" href="${c.link}">${wbEsc(s.action)}${wbIcon("arrow", 14)}</a>
+				${s.can_act === false ? "" : `<a class="wb-act" href="${c.link}">${wbEsc(s.action)}${wbIcon("arrow", 14)}</a>`}
 			</div>
 		</article>`;
 	}

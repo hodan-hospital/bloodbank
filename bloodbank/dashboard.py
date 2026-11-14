@@ -74,7 +74,7 @@ def safe_count(doctype, filters):
 
 @frappe.whitelist()
 def get_dashboard_data():
-    frappe.only_for(ALLOWED)
+    frappe.only_for(DASHBOARD_ROLES)  # isla roles-ka Page-ka blood-dashboard
     today = frappe.utils.today()
 
     # Haraaga koox kasta
@@ -154,32 +154,58 @@ def create_page():
 # Wad hal mar: bench --site erp.hodanhospital execute bloodbank.dashboard.create_workbench
 # ================================================================
 STAGES_WB = [
-    # key, title, statuses, action label, roles
-    ("requested", "Requested", ["Pending Review", "Checking Availability"], "Check stock", "nurse bank"),
-    ("donor", "Awaiting Donor", ["Awaiting Donor"], "Add donor", "cashier"),
-    ("payment", "Awaiting Payment", ["Awaiting Payment"], "Collect payment", "cashier"),
-    ("sample", "Sample Collection", ["Payment Received", "Lab Testing"], "Collect sample", "lab"),
-    ("lab", "Lab Testing", ["Payment Received", "Lab Testing"], "Lab tests", "lab"),
-    ("crossmatch", "Crossmatching", ["Crossmatching"], "Crossmatch", "lab"),
-    ("ready", "Ready to Issue", ["Ready to Issue"], "Issue blood", "lab bank"),
-    ("issued", "Issued", ["Issued"], "Transfusion", "nurse bank"),
-    ("completed", "Completed", ["Completed"], "View", "nurse lab bank cashier"),
+    # key, title, statuses, action label, groups that SEE the column, (doctype, ptype) needed to ACT
+    ("requested", "Requested", ["Pending Review", "Checking Availability"], "Check stock",
+     "nurse lab bank", ("Blood Availability Check", "write")),
+    ("donor", "Awaiting Donor", ["Awaiting Donor"], "Add donor", "cashier", "cashier"),
+    ("payment", "Awaiting Payment", ["Awaiting Payment"], "Collect payment", "cashier", "cashier"),
+    ("sample", "Sample Collection", ["Payment Received", "Lab Testing"], "Collect sample",
+     "lab", ("Sample Collection", "create")),
+    ("lab", "Lab Testing", ["Payment Received", "Lab Testing"], "Lab tests", "lab", ("Sample Collection", "write")),
+    ("crossmatch", "Crossmatching", ["Crossmatching"], "Crossmatch", "lab", ("Cross_Matching", "write")),
+    ("ready", "Ready to Issue", ["Ready to Issue"], "Issue blood", "lab bank", ("Blood Allocation", "write")),
+    ("issued", "Issued", ["Issued"], "Transfusion", "nurse bank", ("Blood Transfusion", "write")),
+    ("completed", "Completed", ["Completed"], "View", "nurse bank", None),
 ]
 
+# Kooxaha role-ka (matrix-ka: bloodbank/roles_setup.py)
 ROLE_GROUPS = {
     "nurse": ["Nursing User", "Nurse", "Physician"],
-    "cashier": ["Cashier", "Main Cashier", "Cashiers", "Accounts User"],
-    "lab": ["Lab", "Laboratory User", "LabTest Approver"],
+    "cashier": ["Cashier", "Main Cashier", "Cashiers"],
+    "lab": ["Laboratory User", "Lab", "LabTest Approver"],
     "bank": ["Blood Bank User"],
 }
-MANAGERS = ["System Manager", "Blood Bank Manager", "Administrator"]
+MANAGER_ROLES = ["Blood Bank Manager", "System Manager"]
+MANAGERS = MANAGER_ROLES + ["Administrator"]
+
+# Roles-ka Pages-ka (roles_setup.py ayaa DB-ga ku qora; get_dashboard_data isla liiskan ayuu hubiyaa)
+DASHBOARD_ROLES = ALLOWED
+WORKBENCH_ROLES = [r for rs in ROLE_GROUPS.values() for r in rs] + MANAGER_ROLES
+
+
+def user_groups():
+    roles = set(frappe.get_roles())
+    return {g for g, rs in ROLE_GROUPS.items() if roles & set(rs)}, bool(roles & set(MANAGERS))
+
+
+def can_act(stage):
+    """True haddii user-ku samayn karo tallaabada tiirkan (badhanka action-ka)."""
+    need = stage[5]
+    if need is None:
+        return True  # "View"
+    groups, manager = user_groups()
+    if manager:
+        return True
+    if isinstance(need, str):
+        return need in groups
+    doctype, ptype = need
+    return bool(frappe.db.exists("DocType", doctype) and frappe.has_permission(doctype, ptype))
 
 
 def allowed_stages():
-    roles = set(frappe.get_roles())
-    if roles & set(MANAGERS):
+    groups, manager = user_groups()
+    if manager:
         return [s[0] for s in STAGES_WB]
-    groups = {g for g, rs in ROLE_GROUPS.items() if roles & set(rs)}
     return [s[0] for s in STAGES_WB if groups & set(s[4].split())]
 
 
@@ -281,7 +307,8 @@ def get_workbench_data():
         })
 
     return {
-        "stages": [{"key": s[0], "title": s[1], "action": s[3]} for s in STAGES_WB if s[0] in stages],
+        "stages": [{"key": s[0], "title": s[1], "action": s[3], "can_act": can_act(s)}
+                   for s in STAGES_WB if s[0] in stages],
         "cards": cards,
         "can_create": frappe.has_permission("Blood Request", "create"),
         "updated": frappe.utils.format_datetime(frappe.utils.now_datetime(), "HH:mm:ss"),
@@ -321,8 +348,7 @@ WS_SHORTCUTS = [
     ("DocType", "Blood Transfusion", "Blood Transfusion", "Red"),
     ("Report", "Blood Stock Balance", "Stock Balance", "Grey"),
 ]
-WS_ROLES = ["Blood Bank User", "Blood Bank Manager", "Nursing User", "Laboratory User",
-            "Cashier", "Main Cashier", "Cashiers", "System Manager"]
+WS_ROLES = WORKBENCH_ROLES
 
 
 def create_workspace():

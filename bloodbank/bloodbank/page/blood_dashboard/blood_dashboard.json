@@ -15,6 +15,9 @@
    "role": "System Manager"
   },
   {
+   "role": "Blood Bank User"
+  },
+  {
    "role": "Blood Bank Manager"
   }
  ],

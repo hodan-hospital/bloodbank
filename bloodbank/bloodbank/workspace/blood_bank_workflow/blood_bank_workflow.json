@@ -21,13 +21,13 @@
  "quick_lists": [],
  "roles": [
   {
-   "role": "Blood Bank Manager"
-  },
-  {
    "role": "Nursing User"
   },
   {
-   "role": "Laboratory User"
+   "role": "Nurse"
+  },
+  {
+   "role": "Physician"
   },
   {
    "role": "Cashier"
@@ -37,6 +37,21 @@
   },
   {
    "role": "Cashiers"
+  },
+  {
+   "role": "Laboratory User"
+  },
+  {
+   "role": "Lab"
+  },
+  {
+   "role": "LabTest Approver"
+  },
+  {
+   "role": "Blood Bank User"
+  },
+  {
+   "role": "Blood Bank Manager"
   },
   {
    "role": "System Manager"

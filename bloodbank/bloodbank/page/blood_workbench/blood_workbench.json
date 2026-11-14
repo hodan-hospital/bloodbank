@@ -10,7 +10,44 @@
  "name": "blood-workbench",
  "owner": "Administrator",
  "page_name": "blood-workbench",
- "roles": [],
+ "roles": [
+  {
+   "role": "Nursing User"
+  },
+  {
+   "role": "Nurse"
+  },
+  {
+   "role": "Physician"
+  },
+  {
+   "role": "Cashier"
+  },
+  {
+   "role": "Main Cashier"
+  },
+  {
+   "role": "Cashiers"
+  },
+  {
+   "role": "Laboratory User"
+  },
+  {
+   "role": "Lab"
+  },
+  {
+   "role": "LabTest Approver"
+  },
+  {
+   "role": "Blood Bank User"
+  },
+  {
+   "role": "Blood Bank Manager"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
  "script": null,
  "standard": "Yes",
  "style": null,
