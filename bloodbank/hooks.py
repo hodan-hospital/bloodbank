@@ -30,6 +30,9 @@ app_license = "MIT"
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
+# app_include_js = [
+# 	"/assets/bloodbank/js/cross_matching.js",
+# ]
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -109,6 +112,26 @@ app_license = "MIT"
 #		"on_trash": "method"
 #	}
 # }
+
+doc_events = {
+	"Cross_Matching": {
+		"on_update": "bloodbank.api.on_cross_matching_update",
+	},
+	"Blood Allocation": {
+		"after_insert": "bloodbank.inventory.on_allocation_insert",
+		"on_trash": "bloodbank.inventory.on_allocation_trash",
+		"on_update": "bloodbank.api.on_allocation_update",
+		"on_update_after_submit": "bloodbank.api.on_allocation_update",
+	},
+	"Blood Issue": {
+		"on_submit": "bloodbank.inventory.on_issue_submit",
+		"on_cancel": "bloodbank.inventory.on_issue_cancel",
+		"on_update": "bloodbank.inventory.on_issue_update",
+	},
+	"Blood Transfusion": {
+		"on_submit": "bloodbank.api.on_transfusion_submit",
+	},
+}
 
 # Scheduled Tasks
 # ---------------

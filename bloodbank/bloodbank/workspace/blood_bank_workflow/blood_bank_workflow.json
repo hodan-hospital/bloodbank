@@ -1,0 +1,109 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"da12ef28a3\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Blood Bank</b></span>\", \"col\": 12}}, {\"id\": \"d632405e78\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Workbench\", \"col\": 3}}, {\"id\": \"73def276b8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Dashboard\", \"col\": 3}}, {\"id\": \"f31888e88c\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Blood Request\", \"col\": 3}}, {\"id\": \"52390d7084\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Availability Check\", \"col\": 3}}, {\"id\": \"3011aa9bf4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Cross Matching\", \"col\": 3}}, {\"id\": \"ff317def1b\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Blood Allocation\", \"col\": 3}}, {\"id\": \"4c294fe258\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Blood Issue\", \"col\": 3}}, {\"id\": \"48744a5458\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Blood Inventory\", \"col\": 3}}, {\"id\": \"c5ff2de64f\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Blood Transfusion\", \"col\": 3}}, {\"id\": \"f1045c1daa\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock Balance\", \"col\": 3}}]",
+ "creation": "2026-11-14 08:03:00.861618",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "heart",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Blood Bank Workflow",
+ "links": [],
+ "modified": "2026-11-14 08:47:22.499892",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "Blood Bank Workflow",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "Blood Bank Manager"
+  },
+  {
+   "role": "Nursing User"
+  },
+  {
+   "role": "Laboratory User"
+  },
+  {
+   "role": "Cashier"
+  },
+  {
+   "role": "Main Cashier"
+  },
+  {
+   "role": "Cashiers"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 0.0,
+ "shortcuts": [
+  {
+   "color": "Red",
+   "label": "Workbench",
+   "link_to": "blood-workbench",
+   "type": "Page"
+  },
+  {
+   "color": "Pink",
+   "label": "Dashboard",
+   "link_to": "blood-dashboard",
+   "type": "Page"
+  },
+  {
+   "color": "Blue",
+   "label": "Blood Request",
+   "link_to": "Blood Request",
+   "type": "DocType"
+  },
+  {
+   "color": "Yellow",
+   "label": "Availability Check",
+   "link_to": "Blood Availability Check",
+   "type": "DocType"
+  },
+  {
+   "color": "Purple",
+   "label": "Cross Matching",
+   "link_to": "Cross_Matching",
+   "type": "DocType"
+  },
+  {
+   "color": "Cyan",
+   "label": "Blood Allocation",
+   "link_to": "Blood Allocation",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "label": "Blood Issue",
+   "link_to": "Blood Issue",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "label": "Blood Inventory",
+   "link_to": "Blood Inventory",
+   "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "label": "Blood Transfusion",
+   "link_to": "Blood Transfusion",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "label": "Stock Balance",
+   "link_to": "Blood Stock Balance",
+   "type": "Report"
+  }
+ ],
+ "title": "Blood Bank Workflow"
+}

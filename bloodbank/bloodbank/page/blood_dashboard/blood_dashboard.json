@@ -1,0 +1,26 @@
+{
+ "content": null,
+ "creation": "2026-11-14 07:40:20.651813",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-11-14 07:40:20.651813",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "blood-dashboard",
+ "owner": "Administrator",
+ "page_name": "blood-dashboard",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Blood Bank Manager"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Blood Bank Dashboard"
+}
