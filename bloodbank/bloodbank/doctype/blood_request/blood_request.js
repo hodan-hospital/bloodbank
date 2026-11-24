@@ -10,6 +10,7 @@ const LAB_ROLES = ["Lab", "Laboratory User", "LabTest Approver"];
 frappe.ui.form.on("Blood Request", {
 	refresh(frm) {
 		if (frm.is_new()) return;
+		frm.add_custom_button(__("Check Availability"), () => frm.print_doc(), __("Actions"));
 
 		// Donors are added by the cashier on the Sales Invoice (its Patient = the donor),
 		// so the table here is filled automatically and cannot be added to by hand.
