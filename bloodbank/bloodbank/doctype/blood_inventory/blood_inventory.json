@@ -1,0 +1,432 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "BINV-.YYYY.-.#####",
+ "creation": "2026-11-09 07:34:47.632698",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "general_tab",
+  "blood_unit_section",
+  "blood_unit_id",
+  "blood_bank",
+  "blood_component",
+  "blood_group",
+  "units",
+  "volume_ml",
+  "unit_column_break",
+  "donor_section",
+  "donor",
+  "donor_name",
+  "donation_date",
+  "donation_id",
+  "testing_storage_tab",
+  "laboratory_s",
+  "lab_result",
+  "screening_status",
+  "hiv",
+  "hepatitis_b",
+  "hepatitis_c",
+  "syphilis",
+  "screening_column_break",
+  "tested_by",
+  "test_date",
+  "quality_status",
+  "storage_section",
+  "storage_location",
+  "refrigerator",
+  "expiry_date",
+  "storage_column_break",
+  "temperature",
+  "storage_status",
+  "allocation_issue_tab",
+  "allocation_section",
+  "blood_request",
+  "recipient",
+  "cross_matching",
+  "allocation_status",
+  "issue_section",
+  "blood_issue",
+  "issue_status",
+  "issue_date",
+  "issue_column_break",
+  "issued_by",
+  "transfusion_status",
+  "outcome",
+  "inventory_history_tab",
+  "inventory_control_section",
+  "inventory_status",
+  "availability",
+  "approved_by",
+  "approval_date",
+  "inventory_column_break",
+  "discard_reason",
+  "remarks",
+  "stock_history_section",
+  "movement_history",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "general_tab",
+   "fieldtype": "Tab Break",
+   "label": "General Information"
+  },
+  {
+   "fieldname": "blood_unit_section",
+   "fieldtype": "Section Break",
+   "label": "blood_unit_section"
+  },
+  {
+   "fieldname": "blood_unit_id",
+   "fieldtype": "Data",
+   "label": "Blood Unit ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "blood_bank",
+   "fieldtype": "Data",
+   "label": "Blood Bank",
+   "options": "Blood Bank Master"
+  },
+  {
+   "fieldname": "blood_component",
+   "fieldtype": "Select",
+   "label": "Blood Component",
+   "options": "\nWhole Blood\nPacked Red Blood Cells (PRBC)\nPlatelets\nFresh Frozen Plasma (FFP)\nCryoprecipitate"
+  },
+  {
+   "fieldname": "blood_group",
+   "fieldtype": "Select",
+   "label": "Blood Group",
+   "options": "A+\nA-\nB+\nB-\nAB+\nAB-\nO+\nO-"
+  },
+  {
+   "fieldname": "units",
+   "fieldtype": "Int",
+   "label": "Units",
+   "options": "Default: 1, Read Only"
+  },
+  {
+   "fieldname": "volume_ml",
+   "fieldtype": "Float",
+   "label": "Volume (ml)"
+  },
+  {
+   "fieldname": "unit_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "donor_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "donor",
+   "fieldtype": "Link",
+   "label": "Donor",
+   "options": "Patient"
+  },
+  {
+   "fetch_from": "donor.first_name",
+   "fieldname": "donor_name",
+   "fieldtype": "Data",
+   "label": "Donor Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "donation_date",
+   "fieldtype": "Date",
+   "label": "Donation Date"
+  },
+  {
+   "fieldname": "donation_id",
+   "fieldtype": "Data",
+   "label": "Donation ID"
+  },
+  {
+   "fieldname": "testing_storage_tab",
+   "fieldtype": "Tab Break",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "laboratory_s",
+   "fieldtype": "Section Break",
+   "label": "Laboratory Screening"
+  },
+  {
+   "fieldname": "lab_result",
+   "fieldtype": "Link",
+   "label": "Lab Result",
+   "options": "Lab Result"
+  },
+  {
+   "fieldname": "screening_status",
+   "fieldtype": "Select",
+   "label": "Screening Status",
+   "options": "Pending\nPassed\nFailed"
+  },
+  {
+   "fieldname": "hiv",
+   "fieldtype": "Select",
+   "label": "HIV",
+   "options": "Not Done\nNegative\nPositive\nInconclusive"
+  },
+  {
+   "fieldname": "hepatitis_b",
+   "fieldtype": "Select",
+   "label": "Hepatitis B",
+   "options": "Not Done\nNegative\nPositive\nInconclusive"
+  },
+  {
+   "fieldname": "hepatitis_c",
+   "fieldtype": "Select",
+   "label": "Hepatitis C",
+   "options": "Not Done\nNegative\nPositive\nInconclusive"
+  },
+  {
+   "fieldname": "syphilis",
+   "fieldtype": "Select",
+   "label": "Syphilis",
+   "options": "Not Done\nNegative\nPositive\nInconclusive"
+  },
+  {
+   "fieldname": "screening_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tested_by",
+   "fieldtype": "Link",
+   "label": "Tested By",
+   "options": "User"
+  },
+  {
+   "fieldname": "test_date",
+   "fieldtype": "Datetime",
+   "label": "Test Date"
+  },
+  {
+   "fieldname": "quality_status",
+   "fieldtype": "Select",
+   "label": "Quality Status",
+   "options": "Pending\nApproved\nRejected"
+  },
+  {
+   "fieldname": "storage_section",
+   "fieldtype": "Section Break",
+   "label": "Storage Details"
+  },
+  {
+   "fieldname": "storage_location",
+   "fieldtype": "Link",
+   "label": "Storage Location",
+   "options": "Blood Storage Location"
+  },
+  {
+   "fieldname": "refrigerator",
+   "fieldtype": "Data",
+   "label": "Refrigerator"
+  },
+  {
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "label": "Expiry Date"
+  },
+  {
+   "fieldname": "storage_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "temperature",
+   "fieldtype": "Float",
+   "label": "Temperature"
+  },
+  {
+   "fieldname": "storage_status",
+   "fieldtype": "Select",
+   "label": "Storage Status",
+   "options": "Normal\nTemperature Alert\nQuarantined"
+  },
+  {
+   "fieldname": "allocation_issue_tab",
+   "fieldtype": "Tab Break",
+   "label": "Allocation & Issue"
+  },
+  {
+   "fieldname": "allocation_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "blood_request",
+   "fieldtype": "Link",
+   "label": "Blood Request",
+   "options": "Blood Request"
+  },
+  {
+   "fieldname": "recipient",
+   "fieldtype": "Link",
+   "label": "Recipient",
+   "options": "Patient"
+  },
+  {
+   "fieldname": "cross_matching",
+   "fieldtype": "Link",
+   "label": "Cross Matching",
+   "options": "Cross_Matching"
+  },
+  {
+   "fieldname": "allocation_status",
+   "fieldtype": "Select",
+   "label": "Allocation Status",
+   "options": "Not Allocated\nReserved\nCancelled"
+  },
+  {
+   "fieldname": "issue_section",
+   "fieldtype": "Section Break",
+   "label": "Blood Issue"
+  },
+  {
+   "fieldname": "blood_issue",
+   "fieldtype": "Link",
+   "label": "Blood Issue",
+   "options": "Blood Issue"
+  },
+  {
+   "fieldname": "issue_status",
+   "fieldtype": "Select",
+   "label": "Issue Status",
+   "options": "Not Issued\nIssued\nReturned"
+  },
+  {
+   "fieldname": "issue_date",
+   "fieldtype": "Datetime",
+   "label": "Issue Date"
+  },
+  {
+   "fieldname": "issue_column_break",
+   "fieldtype": "Column Break",
+   "no_copy": 1,
+   "options": "Blood Inventory",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "issued_by",
+   "fieldtype": "Link",
+   "label": "Issued By",
+   "options": "User"
+  },
+  {
+   "fieldname": "transfusion_status",
+   "fieldtype": "Select",
+   "label": "Transfusion Status",
+   "options": "Not Started\nIn Progress\nCompleted\nStopped"
+  },
+  {
+   "fieldname": "outcome",
+   "fieldtype": "Select",
+   "label": "Outcome",
+   "options": "Successful\nAdverse\nReaction\nIncomplete"
+  },
+  {
+   "fieldname": "inventory_history_tab",
+   "fieldtype": "Tab Break",
+   "label": "Inventory & History"
+  },
+  {
+   "fieldname": "inventory_control_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "inventory_status",
+   "fieldtype": "Select",
+   "label": "Inventory Status",
+   "options": "Received\nTesting\nAvailable\nReserved\nIssued\nTransfused Quarantined\nExpired\nDiscarded"
+  },
+  {
+   "fieldname": "availability",
+   "fieldtype": "Select",
+   "label": "Availability",
+   "options": "Available / Unavailable"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User"
+  },
+  {
+   "fieldname": "approval_date",
+   "fieldtype": "Datetime",
+   "label": "Approval Date"
+  },
+  {
+   "fieldname": "inventory_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "discard_reason",
+   "fieldtype": "Select",
+   "label": "Discard Reason",
+   "no_copy": 1,
+   "options": "Expired\nContaminated Damaged\nTemperature\nFailure  Other",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "stock_history_section",
+   "fieldtype": "Section Break",
+   "label": "Stock Movement History"
+  },
+  {
+   "fieldname": "movement_history",
+   "fieldtype": "Table",
+   "label": "Movement History",
+   "options": "Blood Stock Movement Detail"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Blood Inventory",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-11-23 16:28:50.376309",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "Blood Inventory",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

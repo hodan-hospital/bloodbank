@@ -77,17 +77,31 @@ def get_dashboard_data():
     frappe.only_for(DASHBOARD_ROLES)  # isla roles-ka Page-ka blood-dashboard
     today = frappe.utils.today()
 
-    # Haraaga koox kasta
+    # Haraaga koox kasta: units XOR ah oo keliya
+    # (Submitted · units > 0 · Not Allocated · Not Issued · aan expired ahayn)
     stock = {g: 0 for g in GROUPS}
     components = {}
-    rows = frappe.get_all("Blood Inventory", filters={"docstatus": 1},
-                          fields=["blood_group", "blood_component", "units"])
-    for r in rows:
+    meta = frappe.get_meta("Blood Inventory")
+    fields = ["blood_group", "blood_component", "units"]
+    for f in ("allocation_status", "issue_status", "expiry_date"):
+        if meta.has_field(f):
+            fields.append(f)
+    today_d = frappe.utils.getdate(today)
+    for r in frappe.get_all("Blood Inventory", filters={"docstatus": 1}, fields=fields):
+        units = frappe.utils.flt(r.units)
+        if units <= 0:
+            continue                                   # 0 ama taban -> lama tiriyo
+        if (r.get("allocation_status") or "Not Allocated") != "Not Allocated":
+            continue                                   # Reserved / Allocated
+        if (r.get("issue_status") or "Not Issued") != "Not Issued":
+            continue                                   # Issued
+        if r.get("expiry_date") and frappe.utils.getdate(r.expiry_date) < today_d:
+            continue                                   # expired
         g = norm_group(r.blood_group)
         if g in stock:
-            stock[g] += frappe.utils.flt(r.units)
+            stock[g] += units
         comp = r.blood_component or "Unknown"
-        components[comp] = components.get(comp, 0) + frappe.utils.flt(r.units)
+        components[comp] = components.get(comp, 0) + units
 
     # Component name (hash -> magaca)
     comp_named = {}
@@ -264,7 +278,7 @@ def get_workbench_data():
     cm = first_by("Cross_Matching", "blood_request_id", names)
     ba = first_by("Blood Allocation", "blood_request", names)
     bt = first_by("Blood Transfusion", "blood_request", names)
-    sc = first_by("Sample Collection", "blood_request", names)
+    sc = first_by("Sample Collection", "blood_request_id", names)
 
     comp_names = {c.name: c.component_name for c in frappe.get_all("Blood Component",
                   fields=["name", "component_name"])} if frappe.db.exists("DocType", "Blood Component") else {}
@@ -445,3 +459,82 @@ def create_home_tile():
     frappe.db.commit()
     print(f"OK -> tile '{HOME_TILE}' | {len(rows)} shortcuts: {[r.get('type') + ':' + r.get('link_to') for r in rows]}")
     print(f"   {added} user(s) added (of {len(users)} who see Blood Bank)")
+
+
+    
+
+# ================================================================
+# Ku dar Blood Request + Workbench navbar-ka tile kale (tusaale: Inpatient)
+# 1) bench --site erp.hodanhospital execute bloodbank.dashboard.find_tiles --kwargs "{'link': 'Doctor Plan'}"
+# 2) bench --site erp.hodanhospital execute bloodbank.dashboard.add_to_tile_nav --kwargs "{'home_page': 'Inpatient'}"
+# ================================================================
+NAV_ADD = [
+    ("DocType", "Blood Request", "Blood Request"),
+    ("Page", "blood-workbench", "Blood Workbench"),
+]
+
+
+def _nav_child():
+    return frappe.get_meta("Home Page").get_field("home_shortcut").options
+
+
+def find_tiles(link="Doctor Plan"):
+    rows = frappe.get_all(_nav_child(), filters={"parenttype": "Home Page", "link_to": link},
+                          fields=["parent", "idx"])
+    if not rows:
+        print(f"Tile lagama helin navbar-ka ku jira '{link}'")
+    for r in rows:
+        print(f"- {r.parent}  (navbar-ka booska {r.idx})")
+
+
+def add_to_tile_nav(home_page):
+    if not frappe.db.exists("Home Page", home_page):
+        print(f"Home Page '{home_page}' ma jiro. Wad find_tiles marka hore.")
+        return
+    cmeta = frappe.get_meta(_nav_child())
+    type_field = cmeta.get_field("type")
+    opts = [o.strip() for o in (type_field.options or "").split("\n") if o.strip()] if type_field else []
+
+    hp = frappe.get_doc("Home Page", home_page)
+    have = {r.link_to for r in hp.get("home_shortcut") or []}
+    added = []
+    for typ, link, label in NAV_ADD:
+        if link in have:
+            continue
+        if opts and typ not in opts:
+            typ = next((o for o in ("DocType", "Page", "URL") if o in opts), opts[0])
+        row = {"type": typ, "link_to": link, "label": label}
+        hp.append("home_shortcut", {k: v for k, v in row.items() if cmeta.get_field(k)})
+        added.append(label)
+    hp.flags.ignore_permissions = True
+    hp.flags.ignore_links = True
+    hp.flags.ignore_mandatory = True
+    hp.save()
+    frappe.db.commit()
+    print(f"OK -> '{home_page}': lagu daray {added or 'waxba (horay ayay u jireen)'}")
+
+
+    
+
+def move_nav_front(home_page, pos=2):
+    """Blood Request + Blood Workbench u wareeji booska `pos` (default 2: kadib shortcut-ka 1aad)."""
+    hp = frappe.get_doc("Home Page", home_page)
+    links = [l for _, l, _ in NAV_ADD]
+    rows = list(hp.get("home_shortcut") or [])
+    ours = [r for r in rows if r.link_to in links]
+    if not ours:
+        print(f"'{home_page}': Blood Request kuma jiro. Wad add_to_tile_nav marka hore.")
+        return
+    ours.sort(key=lambda r: links.index(r.link_to))
+    rest = [r for r in rows if r.link_to not in links]
+    i = max(0, min(pos - 1, len(rest)))
+    new = rest[:i] + ours + rest[i:]
+    for n, r in enumerate(new, 1):
+        r.idx = n
+    hp.set("home_shortcut", new)
+    hp.flags.ignore_permissions = True
+    hp.flags.ignore_links = True
+    hp.flags.ignore_mandatory = True
+    hp.save()
+    frappe.db.commit()
+    print(f"OK -> '{home_page}': " + ", ".join(f"{r.label or r.link_to} = booska {r.idx}" for r in ours))

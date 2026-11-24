@@ -29,10 +29,11 @@ app_license = "MIT"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
-# app_include_js = [
-# 	"/assets/bloodbank/js/cross_matching.js",
-# ]
+# Blood bank behaviour on doctypes that belong to other apps
+doctype_js = {
+	"Lab Result": "public/js/lab_result.js",
+	"Sales Invoice": "public/js/sales_invoice.js",
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -68,6 +69,8 @@ app_license = "MIT"
 
 # before_install = "bloodbank.install.before_install"
 # after_install = "bloodbank.install.after_install"
+after_install = "bloodbank.setup.after_migrate"
+after_migrate = "bloodbank.setup.after_migrate"
 
 # Uninstallation
 # ------------
@@ -116,24 +119,49 @@ app_license = "MIT"
 doc_events = {
 	"Blood Availability Check": {
 		# "A Negative" (Patient) -> "A-" (Select-ka Availability Check)
-		"validate": "bloodbank.bloodbank.doctype.blood_request.blood_request.short_blood_group",
+		"validate": "bloodbank.rules.validate_availability_check",
+		"on_update": "bloodbank.rules.on_availability_check_update",
 	},
 	"Cross_Matching": {
-		"on_update": "bloodbank.api.on_cross_matching_update",
+		"before_submit": "bloodbank.flow.before_cross_matching_submit",
+		"on_submit": "bloodbank.flow.on_cross_matching_submit",
+		"before_cancel": "bloodbank.flow.before_cross_matching_cancel",
+		"on_cancel": "bloodbank.flow.on_cross_matching_cancel",
 	},
 	"Blood Allocation": {
+		"validate": "bloodbank.rules.validate_allocation",
+		"before_submit": "bloodbank.rules.before_allocation_submit",
+		"on_submit": "bloodbank.flow.on_allocation_submit",
+		"before_cancel": "bloodbank.rules.before_allocation_cancel",
+		"on_cancel": "bloodbank.rules.on_allocation_cancel",
 		"after_insert": "bloodbank.inventory.on_allocation_insert",
 		"on_trash": "bloodbank.inventory.on_allocation_trash",
 		"on_update": "bloodbank.api.on_allocation_update",
 		"on_update_after_submit": "bloodbank.api.on_allocation_update",
 	},
 	"Blood Issue": {
+		"before_submit": "bloodbank.rules.before_issue_submit",
 		"on_submit": "bloodbank.inventory.on_issue_submit",
 		"on_cancel": "bloodbank.inventory.on_issue_cancel",
 		"on_update": "bloodbank.inventory.on_issue_update",
 	},
 	"Blood Transfusion": {
 		"on_submit": "bloodbank.api.on_transfusion_submit",
+	},
+	# ---- doctypes of other apps (his / healthcare / erpnext): see bloodbank/lab.py
+	"Sales Invoice": {
+		"on_update": "bloodbank.lab.on_sales_invoice_update",
+		"on_submit": "bloodbank.lab.on_sales_invoice_submit",
+		"on_cancel": "bloodbank.lab.on_sales_invoice_remove",
+		"on_trash": "bloodbank.lab.on_sales_invoice_remove",
+	},
+	"Sample Collection": {
+		"before_insert": "bloodbank.lab.on_sample_before_insert",
+		"on_submit": "bloodbank.lab.on_sample_submit",
+	},
+	"Lab Result": {
+		"before_insert": "bloodbank.lab.on_lab_result_before_insert",
+		"on_submit": "bloodbank.lab.on_lab_result_submit",
 	},
 }
 

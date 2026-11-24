@@ -1,289 +1,460 @@
-// Blood Bank Workbench — Hodan Hospital
-// Pipeline-ka Blood Requests: qof kastaa wuxuu arkaa tiirarka role-kiisa oo kaliya.
-// Xogta: bloodbank.dashboard.get_workbench_data  (30 ilbiriqsi kasta ayuu is-cusboonaysiiyaa)
+// Blood Bank Workbench — Frappe Page "blood-workbench"
+// Server methods live in blood_workbench.py in this same folder.
+// If your module folder is not "bloodbank", change BBW_METHOD below.
+const BBW_METHOD = "bloodbank.bloodbank.page.blood_workbench.blood_workbench";
+// Logo file: apps/bloodbank/bloodbank/public/images/hodan_hospital_logo.png
+const BBW_LOGO = "/assets/bloodbank/images/hodan_hospital_logo.png";
+
+const BBW_ICONS = {
+	home: "M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10",
+	req: "M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h6",
+	donor: "M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+	pay: "M2 6h20v12H2zM2 10h20M6 15h4",
+	sample: "M9 3h6M10 3v14a2 2 0 0 0 4 0V3M10 11h4",
+	lab: "M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10",
+	cross: "M4 7h14l-3-3M20 17H6l3 3",
+	ready: "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10",
+	issued: "M22 2 11 13M22 2l-7 20-4-9-9-4z",
+	done: "M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3",
+	inv: "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01",
+	drop: "M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z",
+	report: "M4 5h16M4 10h16M4 15h10M4 20h7",
+	search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5",
+	plus: "M12 5v14M5 12h14",
+	arrow: "M5 12h14M13 6l6 6-6 6",
+	clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+	alarm: "M7 18v-6a5 5 0 0 1 10 0v6M5 21h14M12 3v2M4.2 6.2l1.4 1.4M19.8 6.2l-1.4 1.4",
+	refresh: "M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5",
+	bolt: "M13 2 4 14h7l-1 8 9-12h-7z",
+	grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+};
+
+const BBW_STAGE_STYLE = {
+	requested:         { icon: "req",    fg: "#1d4ed8", tile: "#dbeafe", tint: "#f3f7ff", edge: "#d6e3fb", dot: "#3b82f6", action: __("Check stock"),       empty: __("No new requests") },
+	awaiting_donor:    { icon: "donor",  fg: "#c2410c", tile: "#ffedd5", tint: "#fff8f1", edge: "#fde3c8", dot: "#ea580c", action: __("Add donor"),         empty: __("No requests waiting for a donor") },
+	awaiting_payment:  { icon: "pay",    fg: "#15803d", tile: "#dcfce7", tint: "#f3fcf6", edge: "#cdeed8", dot: "#16a34a", action: __("Collect payment"),   empty: __("No pending payments") },
+	sample_collection: { icon: "sample", fg: "#7e22ce", tile: "#f3e8ff", tint: "#faf6ff", edge: "#e8d9fb", dot: "#9333ea", action: __("Collect sample"),    empty: __("No samples to collect") },
+	lab_testing:       { icon: "lab",    fg: "#0f766e", tile: "#ccfbf1", tint: "#f1fcfa", edge: "#c8efe8", dot: "#0d9488", action: __("Enter results"),     empty: __("No pending lab tests") },
+	crossmatching:     { icon: "cross",  fg: "#4338ca", tile: "#e0e7ff", tint: "#f5f6ff", edge: "#d9defb", dot: "#6366f1", action: __("Record crossmatch"), empty: __("No crossmatches pending") },
+	ready_to_issue:    { icon: "ready",  fg: "#0369a1", tile: "#e0f2fe", tint: "#f2f9ff", edge: "#cfe7f8", dot: "#0284c7", action: __("Issue blood"),       empty: __("Nothing ready to issue") },
+	issued:            { icon: "issued", fg: "#be185d", tile: "#fce7f3", tint: "#fdf5f9", edge: "#f6d5e6", dot: "#db2777", action: __("Start transfusion"), empty: __("No units out on the wards") },
+	completed:         { icon: "done",   fg: "#047857", tile: "#d1fae5", tint: "#f1fbf6", edge: "#c9eedc", dot: "#059669", action: __("View"),              empty: __("No completed requests this week") },
+};
+
+const BBW_HIGH_PRIORITY = ["emergency", "urgent", "stat", "critical"];
 
 frappe.pages["blood-workbench"].on_page_load = function (wrapper) {
-	const page = frappe.ui.make_app_page({ parent: wrapper, title: "Blood Bank Workbench", single_column: true });
-	const wb = new BBWorkbench(page.main.get(0), () =>
-		new Promise((resolve) =>
-			frappe.call({ method: "bloodbank.dashboard.get_workbench_data", callback: (r) => resolve(r.message) })
-		)
-	);
-	wb.start();
+	frappe.ui.make_app_page({ parent: wrapper, title: __("Blood Bank Workbench"), single_column: true });
+	$(wrapper).addClass("bbw-page");
+	wrapper.bbw = new BloodWorkbench(wrapper);
 };
 
-const WB_STAGE = {
-	requested:  { color: "#64748b", icon: "inbox" },
-	donor:      { color: "#f97316", icon: "user" },
-	payment:    { color: "#f59e0b", icon: "card" },
-	sample:     { color: "#ec4899", icon: "drop" },
-	lab:        { color: "#14b8a6", icon: "flask" },
-	crossmatch: { color: "#6366f1", icon: "link" },
-	ready:      { color: "#3b82f6", icon: "box" },
-	issued:     { color: "#8b5cf6", icon: "send" },
-	completed:  { color: "#10b981", icon: "check" },
+frappe.pages["blood-workbench"].on_page_show = function (wrapper) {
+	if (wrapper.bbw && wrapper.bbw.loaded) wrapper.bbw.refresh(true);
 };
-const WB_ICONS = {
-	drop: '<path d="M12 2.7S5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.7 12 2.7z"/>',
-	inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
-	user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-	card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
-	flask: '<path d="M9 2v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L15 8V2"/><path d="M8 2h8"/><path d="M7 14h10"/>',
-	link: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
-	box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
-	send: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
-	check: '<path d="M20 6 9 17l-5-5"/>',
-	search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
-	plus: '<path d="M12 5v14M5 12h14"/>',
-	refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
-	arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
-	alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
-	clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-};
-const wbIcon = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-	stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${WB_ICONS[n] || ""}</svg>`;
-const wbEsc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-class BBWorkbench {
-	constructor(root, fetcher) {
-		this.root = root;
-		this.fetcher = fetcher;
-		this.filter = { q: "", urgent: false };
-		this.injectCss();
-		this.root.innerHTML = `<div class="wb">${this.skeleton()}</div>`;
-		this.el = this.root.querySelector(".wb");
-		this.el.querySelector(".wb-refresh").addEventListener("click", () => this.load(true));
-		this.el.querySelector(".wb-search input").addEventListener("input", (e) => {
-			this.filter.q = e.target.value.trim().toLowerCase();
-			this.draw();
-		});
-		this.el.querySelector(".wb-urgent").addEventListener("click", (e) => {
-			this.filter.urgent = !this.filter.urgent;
-			e.currentTarget.classList.toggle("on", this.filter.urgent);
-			this.draw();
-		});
-	}
-
-	start() {
-		this.load();
+class BloodWorkbench {
+	constructor(wrapper) {
+		this.wrapper = wrapper;
+		this.loaded = false;
+		this.state = { stage: "all", search: "", emergency: false };
+		this.data = { stages: [], cards: [], links: {}, bg_options: [] };
+		this.$root = $('<div class="bbw"></div>').appendTo($(wrapper).find(".layout-main-section"));
+		this.render_shell();
+		this.bind_events();
+		this.refresh();
 		this.timer = setInterval(() => {
-			if (!document.body.contains(this.root)) return clearInterval(this.timer);
-			this.load();
-		}, 30000);
+			if (frappe.get_route_str() === "blood-workbench" && !document.hidden) this.refresh(true);
+		}, 60000);
 	}
 
-	async load(spin) {
-		const btn = this.el.querySelector(".wb-refresh");
-		if (spin) btn.classList.add("spin");
+	// ---------- helpers ----------
+	esc(v) {
+		return frappe.utils.escape_html(v == null ? "" : String(v));
+	}
+
+	icon(name, size = 20, color = "currentColor", width = 2) {
+		return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${BBW_ICONS[name] || ""}"/></svg>`;
+	}
+
+	style(key) {
+		return BBW_STAGE_STYLE[key] || BBW_STAGE_STYLE.requested;
+	}
+
+	is_high(card) {
+		return BBW_HIGH_PRIORITY.includes((card.priority || "").toLowerCase());
+	}
+
+	ago(dt) {
 		try {
-			const d = await this.fetcher();
-			if (d) { this.data = d; this.draw(true); }
-		} finally {
-			setTimeout(() => btn.classList.remove("spin"), 600);
+			return frappe.datetime.prettyDate(dt);
+		} catch (e) {
+			return frappe.datetime.str_to_user(dt);
 		}
 	}
 
-	visibleCards() {
-		const { q, urgent } = this.filter;
-		return (this.data.cards || []).filter((c) =>
-			(!urgent || this.isUrgent(c)) &&
-			(!q || [c.patient, c.name, c.group, c.component, c.status].join(" ").toLowerCase().includes(q)));
+	// ---------- data ----------
+	refresh(silent) {
+		frappe.call({
+			method: `${BBW_METHOD}.get_workbench_data`,
+			freeze: !silent && !this.loaded,
+			callback: (r) => {
+				if (!r.message) return;
+				this.data = r.message;
+				this.loaded = true;
+				if (this.data.unmapped && this.data.unmapped.length) {
+					console.warn("Blood Workbench: statuses not mapped to any step:", this.data.unmapped);
+				}
+				this.render();
+			},
+		});
 	}
 
-	isUrgent(c) { return /emerg|urgent|stat/i.test(c.urgency || ""); }
-
-	draw(fresh) {
-		const d = this.data;
-		this.el.querySelector(".wb-updated").textContent = `Updated ${d.updated}`;
-		const newBtn = this.el.querySelector(".wb-new");
-		newBtn.style.display = d.can_create ? "" : "none";
-
-		const board = this.el.querySelector(".wb-board");
-		if (!d.stages.length) {
-			board.innerHTML = `<div class="wb-noaccess">${wbIcon("alert", 28)}<b>No access</b>
-				<span>Your role has no blood bank steps. Ask the system manager to add your role.</span></div>`;
-			this.el.querySelector(".wb-summary").innerHTML = "";
-			return;
-		}
-
-		const cards = this.visibleCards();
-		const by = {};
-		cards.forEach((c) => (by[c.stage] = by[c.stage] || []).push(c));
-
-		// Summary chips
-		this.el.querySelector(".wb-summary").innerHTML = d.stages.map((s) => {
-			const n = (by[s.key] || []).length, m = WB_STAGE[s.key];
-			return `<a class="wb-chip" href="#wb-col-${s.key}" style="--c:${m.color}">
-				<i>${wbIcon(m.icon, 14)}</i><span>${wbEsc(s.title)}</span><b>${n}</b></a>`;
-		}).join("");
-
-		// Columns
-		board.innerHTML = d.stages.map((s, ci) => {
-			const list = by[s.key] || [], m = WB_STAGE[s.key];
-			const body = list.length
-				? list.map((c, i) => this.card(c, s, i)).join("")
-				: `<div class="wb-empty">${wbIcon("check", 22)}<span>All clear</span></div>`;
-			return `
-			<section class="wb-col" id="wb-col-${s.key}" style="--c:${m.color}; animation-delay:${fresh ? ci * 60 : 0}ms">
-				<header>
-					<div class="wb-col-title"><i>${wbIcon(m.icon, 15)}</i>${wbEsc(s.title)}</div>
-					<span class="wb-count">${list.length}</span>
-				</header>
-				<div class="wb-col-body">${body}</div>
-			</section>`;
-		}).join("");
+	filtered_cards() {
+		const q = this.state.search.trim().toLowerCase();
+		return (this.data.cards || []).filter((c) => {
+			if (this.state.emergency && !this.is_high(c)) return false;
+			if (!q) return true;
+			return [c.name, c.patient_name, c.patient, c.blood_group, c.donor_name, c.donor, (c.components || []).join(" ")]
+				.join(" ")
+				.toLowerCase()
+				.includes(q);
+		});
 	}
 
-	card(c, s, i) {
-		const urgent = this.isUrgent(c);
-		return `
-		<article class="wb-card ${urgent ? "urgent" : ""}" style="animation-delay:${i * 45}ms">
-			<div class="wb-card-top">
-				<div class="wb-drop"><svg viewBox="3 1 18 22" width="34" height="42">
-					<path d="M12 1.8S4 10.3 4 15.2a8 8 0 0 0 16 0C20 10.3 12 1.8 12 1.8z"/></svg>
-					<span>${wbEsc(c.group || "?")}</span></div>
-				<div class="wb-who">
-					<b title="${wbEsc(c.patient)}">${wbEsc(c.patient || "—")}</b>
-					<a href="${c.request_link}">${wbEsc(c.name)}</a>
+	counts() {
+		const counts = {};
+		(this.data.stages || []).forEach((s) => (counts[s.key] = 0));
+		(this.data.cards || []).forEach((c) => (counts[c.stage] = (counts[c.stage] || 0) + 1));
+		return counts;
+	}
+
+	// ---------- layout ----------
+	render_shell() {
+		const user = frappe.session.user_fullname || frappe.session.user;
+		const initial = (user || "?").trim().charAt(0).toUpperCase();
+		this.$root.html(`
+			<div class="bbw-layout">
+				<aside class="bbw-side">
+					<div class="bbw-brand">
+						<div class="bbw-logo-box"><img class="bbw-logo" src="${BBW_LOGO}" alt="Hodan Hospital"></div>
+						<div class="bbw-brand-sub">${__("Blood Bank Management System")}</div>
+					</div>
+					<nav class="bbw-nav" aria-label="${__("Blood bank")}">
+						<button class="bbw-nav-item bbw-nav-dash" data-stage="all">${this.icon("home")} ${__("Dashboard")}</button>
+						<div class="bbw-nav-head">${__("WORKFLOW STEPS")}</div>
+						<ol class="bbw-steps"></ol>
+						<div class="bbw-nav-head">${__("MORE")}</div>
+						<a class="bbw-nav-item" href="/app/blood-inventory">${this.icon("inv")} ${__("Blood Inventory")}</a>
+						<a class="bbw-nav-item" href="/app/blood-transfusion">${this.icon("drop")} ${__("Blood Transfusion")}</a>
+						<a class="bbw-nav-item" href="/app/blood-request/view/report">${this.icon("report")} ${__("Reports")}</a>
+					</nav>
+					<div class="bbw-side-foot">
+						<svg width="190" height="70" viewBox="0 0 190 70" aria-hidden="true"><rect x="6" y="6" width="40" height="50" rx="9" fill="#e11d48"/><rect x="12" y="20" width="28" height="30" rx="5" fill="#9f1239"/><rect x="18" y="0" width="16" height="8" rx="3" fill="#cbd5e1"/><path d="M26 56v8" stroke="#cbd5e1" stroke-width="3"/><path d="M52 40h40l8-18 10 34 9-24 6 8h60" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+						<div class="bbw-slogan">${__("Give Blood…")}<br>${__("Save Lives")}</div>
+					</div>
+				</aside>
+
+				<div class="bbw-content">
+					<header class="bbw-top">
+						<label class="bbw-search">
+							${this.icon("search", 18, "#334155", 2.2)}
+							<input type="search" class="bbw-search-input" placeholder="${__("Search patient, BR, group…")}" aria-label="${__("Search")}">
+						</label>
+						<div class="bbw-top-right">
+							<button class="bbw-emergency" aria-pressed="false">${this.icon("alarm", 18, "#fff", 2.2)} ${__("Emergency")}</button>
+							<button class="bbw-icon-btn bbw-refresh" aria-label="${__("Refresh")}">${this.icon("refresh", 18, "#0f172a")}</button>
+							<div class="bbw-user"><span class="bbw-avatar">${this.esc(initial)}</span><span>${this.esc(user)}</span></div>
+						</div>
+					</header>
+
+					<main class="bbw-main">
+						<section class="bbw-hero">
+							<div class="bbw-hero-left">
+								<svg width="56" height="68" viewBox="0 0 56 68" aria-hidden="true"><path d="M28 2S4 30 4 44a24 24 0 0 0 48 0C52 30 28 2 28 2z" fill="#e11d48"/><path d="M16 44a12 12 0 0 0 9 11" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/></svg>
+								<div>
+									<h1>${__("Blood Bank Workbench")}</h1>
+									<p>${__("Every blood request, step by step")} · ${__("Updated")}: <span class="bbw-updated">—</span></p>
+								</div>
+							</div>
+							<div class="bbw-hero-right">
+								<svg class="bbw-pulse" width="250" height="70" viewBox="0 0 250 70" aria-hidden="true"><path d="M20 22s-12 14-12 22a12 12 0 0 0 24 0c0-8-12-22-12-22z" fill="#e11d48"/><path d="M34 44h70l10-26 12 46 12-34 8 14h100" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity=".75"/></svg>
+								<button class="bbw-new">${this.icon("plus", 18, "#fff", 2.6)} ${__("New Request")}</button>
+							</div>
+						</section>
+
+						<section class="bbw-kpis" aria-label="${__("Step totals")}"></section>
+						<section class="bbw-tabs" role="tablist" aria-label="${__("Filter by step")}"></section>
+						<section class="bbw-notice" hidden></section>
+						<section class="bbw-board" aria-label="${__("Workflow board")}"></section>
+					</main>
 				</div>
 			</div>
-			<div class="wb-meta">
-				${urgent ? `<span class="wb-urg">${wbIcon("alert", 12)}${wbEsc(c.urgency)}</span>` : ""}
-				<span>${wbIcon("drop", 13)}${wbEsc(c.component || "—")}</span>
-				<span><b>${c.units || 0}</b> unit${c.units == 1 ? "" : "s"}</span>
-				${c.donors ? `<span>${wbIcon("user", 13)}${c.donors} donor${c.donors > 1 ? "s" : ""}</span>` : ""}
-			</div>
-			<div class="wb-foot">
-				<span class="wb-ago">${wbIcon("clock", 12)}${wbEsc(c.ago)}</span>
-				${s.can_act === false ? "" : `<a class="wb-act" href="${c.link}">${wbEsc(s.action)}${wbIcon("arrow", 14)}</a>`}
-			</div>
-		</article>`;
+		`);
+		// Sidebar sticks just under Frappe's navbar (or at the very top if it is hidden)
+		const set_top = () => {
+			const nav = document.querySelector("header.navbar, .navbar.sticky-top, nav.navbar");
+			const h = nav && nav.offsetParent !== null ? nav.getBoundingClientRect().height : 0;
+			this.$root[0].style.setProperty("--bbw-top", `${Math.round(h)}px`);
+		};
+		set_top();
+		setTimeout(set_top, 500);
+		$(window).on("resize", frappe.utils.debounce(set_top, 200));
+
+		// If the logo file is missing, fall back to the site's app logo
+		this.$root.find(".bbw-logo").on("error", function () {
+			const fallback = (frappe.boot && frappe.boot.app_logo_url) || "";
+			if (fallback && this.getAttribute("src") !== fallback) this.setAttribute("src", fallback);
+		});
 	}
 
-	skeleton() {
-		return `
-		<div class="wb-header">
-			<div class="wb-brand">
-				<div class="wb-logo">${wbIcon("drop", 24)}</div>
-				<div><h1>Blood Bank Workbench</h1><p>Every blood request, step by step · <span class="wb-updated">Loading…</span></p></div>
-			</div>
-			<div class="wb-actions">
-				<label class="wb-search">${wbIcon("search", 15)}<input placeholder="Search patient, BR, group…"></label>
-				<button class="wb-btn wb-urgent">${wbIcon("alert", 15)}<span>Emergency</span></button>
-				<button class="wb-btn wb-refresh" title="Refresh">${wbIcon("refresh", 15)}</button>
-				<a class="wb-btn wb-primary wb-new" href="/app/blood-request/new">${wbIcon("plus", 15)}<span>New Request</span></a>
-			</div>
-		</div>
-		<nav class="wb-summary"></nav>
-		<div class="wb-board">${'<section class="wb-col wb-ghost"><div class="wb-shimmer"></div></section>'.repeat(4)}</div>`;
+	render() {
+		const counts = this.counts();
+		const stages = this.data.stages || [];
+		const total = (this.data.cards || []).length;
+		const active = this.state.stage;
+
+		// updated time
+		this.$root.find(".bbw-updated").text(frappe.datetime.str_to_user(this.data.updated || frappe.datetime.now_datetime()));
+
+		// sidebar steps
+		this.$root.find(".bbw-nav-dash").toggleClass("active", active === "all");
+		this.$root.find(".bbw-steps").html(
+			stages.map((s, i) => {
+				const st = this.style(s.key);
+				const n = counts[s.key] || 0;
+				return `<li><button class="bbw-step ${active === s.key ? "active" : ""}" data-stage="${s.key}">
+					<span class="bbw-step-num" style="background:${st.dot}">${i + 1}</span>
+					<span class="bbw-step-label">${this.esc(__(s.label))}</span>
+					${n ? `<span class="bbw-step-count">${n}</span>` : ""}
+				</button></li>`;
+			}).join("")
+		);
+
+		// KPI cards
+		this.$root.find(".bbw-kpis").html(
+			stages.map((s) => {
+				const st = this.style(s.key);
+				return `<button class="bbw-kpi" data-stage="${s.key}" style="background:${st.tint};border-color:${st.edge}">
+					<span class="bbw-kpi-icon" style="background:${st.tile}">${this.icon(st.icon, 30, st.fg)}</span>
+					<span class="bbw-kpi-text"><span class="bbw-kpi-num">${counts[s.key] || 0}</span><span class="bbw-kpi-label" style="color:${st.fg}">${this.esc(__(s.label))}</span></span>
+				</button>`;
+			}).join("")
+		);
+
+		// Tabs
+		this.$root.find(".bbw-tabs").html(
+			`<button role="tab" class="bbw-tab ${active === "all" ? "active" : ""}" data-stage="all" aria-selected="${active === "all"}">
+				${this.icon("grid", 18)} ${__("All")} <span class="bbw-tab-count">${total}</span>
+			</button>` +
+			stages.map((s) => {
+				const st = this.style(s.key);
+				const on = active === s.key;
+				return `<button role="tab" class="bbw-tab ${on ? "active" : ""}" data-stage="${s.key}" aria-selected="${on}">
+					${this.icon(st.icon, 18, on ? "#fff" : st.fg, 2.2)} ${this.esc(__(s.label))}
+					<span class="bbw-tab-count" style="${on ? "" : `background:${st.tile};color:${st.fg}`}">${counts[s.key] || 0}</span>
+				</button>`;
+			}).join("")
+		);
+
+		// Unmapped statuses notice (helps admins fix STAGES in blood_workbench.py)
+		const unmapped = this.data.unmapped || [];
+		const $notice = this.$root.find(".bbw-notice");
+		if (unmapped.length && frappe.user.has_role("System Manager")) {
+			$notice.prop("hidden", false).html(
+				`${__("Some Blood Request statuses are not linked to a workflow step and are hidden")}: <strong>${unmapped.map((u) => this.esc(u)).join(", ")}</strong>. ${__("Add them to STAGES in blood_workbench.py.")}`
+			);
+		} else {
+			$notice.prop("hidden", true).empty();
+		}
+
+		this.$root.find(".bbw-emergency").toggleClass("on", this.state.emergency).attr("aria-pressed", this.state.emergency);
+		this.render_board();
 	}
 
-	injectCss() {
-		if (document.getElementById("wb-css")) return;
-		const s = document.createElement("style");
-		s.id = "wb-css";
-		s.textContent = `
-		.wb { --bg:#f6f7fb; --card:#fff; --text:#0f172a; --muted:#64748b; --line:#eef0f5; --track:#f1f5f9; --rose:#e11d48;
-			font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--text); background:var(--bg);
-			margin:0 -15px; padding:24px 24px 40px; border-radius:16px; }
-		[data-theme="dark"] .wb { --bg:#0b1220; --card:#111a2e; --text:#e2e8f0; --muted:#94a3b8; --line:#1e293b; --track:#1e293b; }
+	render_board() {
+		const stages = this.data.stages || [];
+		const order = {};
+		stages.forEach((st, i) => (order[st.key] = i));
+		const label = {};
+		stages.forEach((st) => (label[st.key] = st.label));
 
-		.wb-header { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
-		.wb-brand { display:flex; align-items:center; gap:14px; }
-		.wb-logo { width:50px; height:50px; border-radius:16px; display:grid; place-items:center; color:#fff;
-			background:linear-gradient(135deg,#fb7185,#e11d48 55%,#9f1239); box-shadow:0 10px 24px -8px rgba(225,29,72,.6);
-			animation:wbBeat 2.4s ease-in-out infinite; }
-		.wb h1 { margin:0; font-size:22px; font-weight:750; letter-spacing:-.3px; color:var(--text); }
-		.wb-brand p { margin:2px 0 0; color:var(--muted); font-size:13px; }
-		.wb-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-		.wb-search { display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--line);
-			border-radius:12px; padding:0 12px; height:38px; color:var(--muted); transition:border-color .2s, box-shadow .2s; }
-		.wb-search:focus-within { border-color:#fda4af; box-shadow:0 0 0 4px rgba(225,29,72,.08); }
-		.wb-search input { border:0; outline:0; background:transparent; color:var(--text); width:220px; font-size:13px; }
-		.wb-btn { display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 14px; border-radius:12px; cursor:pointer;
-			border:1px solid var(--line); background:var(--card); color:var(--text) !important; font-size:13px; font-weight:600;
-			text-decoration:none !important; transition:all .2s; }
-		.wb-btn:hover { transform:translateY(-1px); border-color:#fecdd3; color:var(--rose) !important; }
-		.wb-urgent.on { background:#fff1f2; border-color:#fda4af; color:var(--rose) !important; }
-		.wb-refresh.spin svg { animation:wbSpin .7s linear infinite; }
-		.wb-primary { border:0; color:#fff !important; background:linear-gradient(135deg,#fb7185,#e11d48);
-			box-shadow:0 8px 18px -8px rgba(225,29,72,.7); }
-		.wb-primary:hover { color:#fff !important; filter:brightness(1.05); }
+		const rows = this.filtered_cards()
+			.filter((c) => this.state.stage === "all" || c.stage === this.state.stage)
+			.sort((a, b) =>
+				(order[a.stage] - order[b.stage]) ||
+				((this.is_high(b) ? 1 : 0) - (this.is_high(a) ? 1 : 0)) ||
+				String(b.creation).localeCompare(String(a.creation))
+			);
 
-		.wb-summary { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 14px; scrollbar-width:none; }
-		.wb-chip { display:inline-flex; align-items:center; gap:8px; flex:none; padding:7px 12px 7px 8px; border-radius:999px;
-			background:var(--card); border:1px solid var(--line); color:var(--text) !important; text-decoration:none !important;
-			font-size:12.5px; font-weight:600; transition:transform .2s, box-shadow .2s; animation:wbUp .4s ease both; }
-		.wb-chip:hover { transform:translateY(-2px); box-shadow:0 8px 18px -12px var(--c); }
-		.wb-chip i { width:24px; height:24px; border-radius:50%; display:grid; place-items:center; color:var(--c);
-			background:color-mix(in srgb, var(--c) 14%, transparent); }
-		.wb-chip b { min-width:22px; text-align:center; padding:1px 7px; border-radius:999px; color:#fff; background:var(--c); font-size:11.5px; }
+		const title = this.state.stage === "all" ? __("All requests") : __(label[this.state.stage] || "");
+		const body = rows.length
+			? rows.map((c, i) => this.row_html(c, i + 1)).join("")
+			: `<tr><td colspan="9"><div class="bbw-empty">
+					<div class="bbw-empty-title">${__("All clear!")}</div>
+					<div class="bbw-empty-sub">${__("No requests in this step")}</div>
+				</div></td></tr>`;
 
-		.wb-board { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(290px,1fr); gap:16px; overflow-x:auto;
-			padding-bottom:10px; align-items:start; scroll-snap-type:x proximity; }
-		.wb-col { background:color-mix(in srgb, var(--c, #94a3b8) 5%, var(--card)); border:1px solid var(--line); border-radius:20px;
-			padding:12px; min-height:200px; scroll-snap-align:start; animation:wbUp .55s cubic-bezier(.2,.8,.2,1) both; }
-		.wb-col > header { display:flex; justify-content:space-between; align-items:center; padding:4px 6px 12px;
-			border-bottom:2px solid color-mix(in srgb, var(--c) 30%, transparent); margin-bottom:12px; }
-		.wb-col-title { display:flex; align-items:center; gap:8px; font-weight:700; font-size:14px; }
-		.wb-col-title i { width:28px; height:28px; border-radius:9px; display:grid; place-items:center; color:#fff; background:var(--c);
-			box-shadow:0 6px 14px -6px var(--c); }
-		.wb-count { font-size:12px; font-weight:700; color:var(--c); background:color-mix(in srgb, var(--c) 12%, transparent);
-			padding:2px 10px; border-radius:999px; }
-		.wb-col-body { display:grid; gap:10px; max-height:calc(100vh - 300px); overflow-y:auto; padding:2px; }
+		this.$root.find(".bbw-board").html(`
+			<div class="bbw-table-card">
+				<div class="bbw-table-head">
+					<h2>${this.esc(title)}</h2>
+					<span class="bbw-table-count">${rows.length} ${rows.length === 1 ? __("request") : __("requests")}</span>
+				</div>
+				<div class="bbw-table-wrap">
+					<table class="bbw-table">
+						<thead>
+							<tr>
+								<th>#</th>
+								<th>${__("Patient")}</th>
+								<th>${__("Component")}</th>
+								<th>${__("Units")}</th>
+								<th>${__("Priority")}</th>
+								<th>${__("Donor")}</th>
+								<th>${__("Step")}</th>
+								<th>${__("Requested")}</th>
+								<th><span class="sr-only">${__("Action")}</span></th>
+							</tr>
+						</thead>
+						<tbody>${body}</tbody>
+					</table>
+				</div>
+			</div>
+		`);
+	}
 
-		.wb-card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px;
-			box-shadow:0 1px 2px rgba(15,23,42,.04), 0 6px 18px -12px rgba(15,23,42,.18);
-			animation:wbPop .45s cubic-bezier(.2,1.2,.4,1) both; transition:transform .2s, box-shadow .2s; overflow:hidden; }
-		.wb-card::before { content:""; position:absolute; left:0; top:12px; bottom:12px; width:3px; border-radius:0 3px 3px 0; background:var(--c); }
-		.wb-card:hover { transform:translateY(-3px); box-shadow:0 16px 30px -18px rgba(15,23,42,.45); }
-		.wb-card.urgent { border-color:#fda4af; animation:wbPop .45s cubic-bezier(.2,1.2,.4,1) both, wbPulse 2s 0.5s infinite; }
-		.wb-card.urgent::before { background:var(--rose); }
-		.wb-card-top { display:flex; align-items:center; gap:10px; }
-		.wb-drop { position:relative; width:34px; height:42px; flex:none; }
-		.wb-drop svg { display:block; filter:drop-shadow(0 5px 6px rgba(190,18,60,.3)); } .wb-drop path { fill:#e11d48; }
-		.wb-drop span { position:absolute; left:0; right:0; top:64%; transform:translateY(-50%); text-align:center; color:#fff;
-			font-weight:800; font-size:11px; letter-spacing:-.3px; }
-		.wb-who { flex:1; min-width:0; display:flex; flex-direction:column; }
-		.wb-who b { font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-		.wb-who a { font-size:12px; color:var(--muted) !important; text-decoration:none !important; }
-		.wb-who a:hover { color:var(--rose) !important; }
-		.wb-meta .wb-urg { color:var(--rose); background:#fff1f2; font-weight:700; font-size:11px; text-transform:uppercase;
-			letter-spacing:.3px; animation:wbBlink 1.6s ease-in-out infinite; }
-		.wb-meta .wb-urg svg { color:var(--rose); }
-		.wb-meta { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
-		.wb-meta span { display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--muted);
-			background:var(--track); padding:4px 9px; border-radius:8px; }
-		.wb-meta span svg { color:var(--rose); } .wb-meta b { color:var(--text); }
-		.wb-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:10px; border-top:1px dashed var(--line); }
-		.wb-ago { display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:var(--muted); white-space:nowrap;
-			overflow:hidden; text-overflow:ellipsis; min-width:0; }
-		.wb-act { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; color:var(--c) !important;
-			text-decoration:none !important; padding:6px 10px; border-radius:10px; white-space:nowrap; flex:none;
-			background:color-mix(in srgb, var(--c) 10%, transparent); transition:all .2s; }
-		.wb-act:hover { background:var(--c); color:#fff !important; }
-		.wb-act:hover svg { transform:translateX(3px); } .wb-act svg { transition:transform .2s; }
+	row_html(c, n) {
+		const st = this.style(c.stage);
+		const step_no = (this.data.stages || []).findIndex((x) => x.key === c.stage) + 1;
+		const step_label = ((this.data.stages || []).find((x) => x.key === c.stage) || {}).label || c.stage;
 
-		.wb-empty { display:flex; flex-direction:column; align-items:center; gap:6px; padding:28px 0; color:var(--muted); font-size:12.5px;
-			border:1.5px dashed var(--line); border-radius:14px; }
-		.wb-empty svg { color:var(--c); opacity:.7; }
-		.wb-noaccess { grid-column:1/-1; display:flex; flex-direction:column; align-items:center; gap:8px; padding:60px 20px;
-			color:var(--muted); background:var(--card); border-radius:20px; border:1px solid var(--line); text-align:center; }
-		.wb-noaccess svg { color:#f59e0b; } .wb-noaccess b { color:var(--text); font-size:16px; }
-		.wb-ghost { min-height:320px; }
-		.wb-shimmer { height:290px; border-radius:14px; background:linear-gradient(90deg,var(--track) 0%,var(--line) 40%,var(--track) 80%);
-			background-size:200% 100%; animation:wbShimmer 1.3s linear infinite; }
+		const comps = (c.components || []).length
+			? c.components.map((x) => `<span class="bbw-chip bbw-chip-comp">${this.esc(x)}</span>`).join(" ")
+			: `<span class="bbw-muted">—</span>`;
+		const units = c.units ? `<strong>${this.esc(c.units)}</strong>` : `<span class="bbw-muted">—</span>`;
+		const prio = c.priority
+			? (this.is_high(c)
+				? `<span class="bbw-chip bbw-chip-red bbw-chip-strong"><svg width="12" height="12" viewBox="0 0 24 24" fill="#be123c" aria-hidden="true"><path d="${BBW_ICONS.bolt}"/></svg>${this.esc(c.priority)}</span>`
+				: `<span class="bbw-chip">${this.esc(c.priority)}</span>`)
+			: `<span class="bbw-muted">—</span>`;
 
-		@keyframes wbUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-		@keyframes wbPop { from { opacity:0; transform:translateY(8px) scale(.97); } to { opacity:1; transform:none; } }
-		@keyframes wbPulse { 0%,100% { box-shadow:0 0 0 0 rgba(225,29,72,.35); } 50% { box-shadow:0 0 0 6px rgba(225,29,72,0); } }
-		@keyframes wbBeat { 0%,100% { transform:scale(1); } 10% { transform:scale(1.08); } 20% { transform:scale(1); } 30% { transform:scale(1.05); } }
-		@keyframes wbBlink { 50% { opacity:.55; } }
-		@keyframes wbSpin { to { transform:rotate(360deg); } }
-		@keyframes wbShimmer { to { background-position:-200% 0; } }
-		@media (max-width:700px) { .wb { padding:16px; } .wb-search input { width:140px; } .wb-board { grid-auto-columns:85%; } }
-		@media (prefers-reduced-motion:reduce) { .wb *, .wb *::before { animation:none !important; transition:none !important; } }
-		`;
-		document.head.appendChild(s);
+		let donor = `<span class="bbw-muted">—</span>`;
+		if (c.donor) {
+			donor = `<div class="bbw-donor-cell">
+				<span class="bbw-donor-name">${this.esc(c.donor_name || c.donor)}</span>
+				${c.donor_bg ? `<span class="bbw-donor-bg">${this.esc(c.donor_bg)}</span>` : ""}
+				${c.donor_bg_missing ? `<button class="bbw-set-bg" data-name="${this.esc(c.name)}">${__("Set group")}</button>` : ""}
+			</div>`;
+		} else if (c.donors) {
+			donor = `<span class="bbw-chip bbw-chip-red">${this.esc(c.donors)} ${c.donors == 1 ? __("donor") : __("donors")}</span>`;
+		}
+
+		return `<tr class="bbw-row" data-name="${this.esc(c.name)}" tabindex="0" style="--bbw-row:${st.fg}">
+			<td class="bbw-num">${n}</td>
+			<td>
+				<div class="bbw-patient">
+					<span class="bbw-drop">
+						<svg width="32" height="40" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 1S2 20 2 29a16 16 0 0 0 32 0C34 20 18 1 18 1z" fill="#e11d48"/></svg>
+						<span>${this.esc(c.blood_group || "?")}</span>
+					</span>
+					<div class="bbw-patient-text">
+						<div class="bbw-patient-name" title="${this.esc(c.patient_name)}">${this.esc(c.patient_name)}</div>
+						<div class="bbw-patient-br">${this.esc(c.name)}</div>
+					</div>
+				</div>
+			</td>
+			<td>${comps}</td>
+			<td>${units}</td>
+			<td>${prio}</td>
+			<td>${donor}</td>
+			<td><span class="bbw-step-pill" style="color:${st.fg};background:${st.tile}"><span class="bbw-step-pill-num" style="background:${st.fg}">${step_no}</span>${this.esc(__(step_label))}</span></td>
+			<td class="bbw-ago-cell">${this.icon("clock", 14, "#475569")} ${this.esc(this.ago(c.creation))}</td>
+			<td class="bbw-action-cell"><button class="bbw-action" data-name="${this.esc(c.name)}" style="color:${st.fg};background:${st.tile}">${this.esc(st.action)} ${this.icon("arrow", 14, "currentColor", 2.5)}</button></td>
+		</tr>`;
+	}
+
+	// ---------- events ----------
+	find_card(name) {
+		return (this.data.cards || []).find((c) => c.name === name);
+	}
+
+	bind_events() {
+		const $r = this.$root;
+
+		$r.on("input", ".bbw-search-input", frappe.utils.debounce((e) => {
+			this.state.search = e.target.value || "";
+			this.render_board();
+		}, 200));
+
+		$r.on("click", "[data-stage]", (e) => {
+			this.state.stage = $(e.currentTarget).attr("data-stage");
+			this.render();
+			$r.find(".bbw-board")[0].scrollIntoView({ behavior: "smooth", block: "start" });
+		});
+
+		$r.on("click", ".bbw-emergency", () => {
+			this.state.emergency = !this.state.emergency;
+			this.render();
+		});
+
+		$r.on("click", ".bbw-refresh", () => this.refresh());
+		$r.on("click", ".bbw-new", () => frappe.new_doc("Blood Request"));
+
+		$r.on("click", ".bbw-row", (e) => {
+			if ($(e.target).closest("button").length) return;
+			frappe.set_route("Form", "Blood Request", $(e.currentTarget).attr("data-name"));
+		});
+		$r.on("keydown", ".bbw-row", (e) => {
+			if (e.key === "Enter" && e.target === e.currentTarget) {
+				frappe.set_route("Form", "Blood Request", $(e.currentTarget).attr("data-name"));
+			}
+		});
+
+		$r.on("click", ".bbw-action", (e) => {
+			e.stopPropagation();
+			const card = this.find_card($(e.currentTarget).attr("data-name"));
+			if (card) this.do_action(card);
+		});
+
+		$r.on("click", ".bbw-set-bg", (e) => {
+			e.stopPropagation();
+			const card = this.find_card($(e.currentTarget).attr("data-name"));
+			if (card) this.set_donor_bg(card);
+		});
+	}
+
+	do_action(card) {
+		const link = (this.data.links || {})[card.stage];
+		if (link) {
+			frappe.route_options = { [link[1]]: card.name };
+			frappe.set_route("List", link[0]);
+		} else {
+			frappe.set_route("Form", "Blood Request", card.name);
+		}
+	}
+
+	set_donor_bg(card) {
+		const options = this.data.bg_options || [];
+		const d = new frappe.ui.Dialog({
+			title: __("Set donor blood group"),
+			fields: [
+				{ fieldtype: "HTML", options: `<p>${__("Donor")}: <strong>${this.esc(card.donor_name || card.donor)}</strong> (${this.esc(card.donor)})<br>${__("Request")}: ${this.esc(card.name)}</p>` },
+				{ fieldname: "blood_group", fieldtype: "Select", label: __("Blood Group"), options: [""].concat(options), reqd: 1 },
+			],
+			primary_action_label: __("Save"),
+			primary_action: (v) => {
+				frappe.call({
+					method: `${BBW_METHOD}.set_donor_blood_group`,
+					args: { blood_request: card.name, donor: card.donor, blood_group: v.blood_group },
+					freeze: true,
+					callback: () => {
+						d.hide();
+						frappe.show_alert({ message: __("Donor blood group saved"), indicator: "green" });
+						this.refresh(true);
+					},
+				});
+			},
+		});
+		d.show();
 	}
 }

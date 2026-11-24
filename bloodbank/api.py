@@ -49,129 +49,16 @@ def clean_row(child_meta, data):
     return clean
 
 
-def request_doctor(cm):
-    """Dhakhtarka Blood Request-ka (Link sax ah); haddii kale kan Cross_Matching."""
-    if cm.blood_request_id and frappe.get_meta("Blood Request").has_field("practitioner"):
-        doctor = frappe.db.get_value("Blood Request", cm.blood_request_id, "practitioner")
-        if doctor:
-            return doctor
-    return cm.requesting_doctor
-
-
-def build_allocation(cm, matched_rows):
-    """Blood Allocation cusub oo xogta Cross_Matching laga buuxiyay."""
-    ba = frappe.new_doc("Blood Allocation")
-    meta = frappe.get_meta("Blood Allocation")
-
-    values = {
-        "blood_request": cm.blood_request_id,
-        "cross_matching": cm.name,
-        "patient": cm.patient,
-        "patient_name": cm.patient_name,
-        "blood_group": cm.blood_group,
-        "inpatient_record": cm.inpatient_record,
-        "ward_bed": cm.ward_bed,
-        # Dhakhtarka: marka hore Blood Request-ka (Link sax ah), haddii kale Cross_Matching
-        "requesting_doctor": request_doctor(cm),
-        # Server Script-ka Blood Allocation wuxuu rabaa: required_units == tirada unugyada
-        "required_units": len(matched_rows),
-        "allocation_notes": "Cross Matching {0}: {1} unug Matched ah (la codsaday: {2})".format(
-            cm.name, len(matched_rows), cm.required_units or "-"),
-        "allocation_id": cm.patient,  # field-kan wuxuu ku xiran yahay Patient (REQ)
-        "allocation_date_time": now_datetime(),
-        "required_date_time": (frappe.db.get_value("Blood Request", cm.blood_request_id, "required_by")
-                               if cm.blood_request_id else None) or now_datetime(),
-        "allocated_by": frappe.session.user,
-        "allocation_type": "New Allocation",
-        "priority": "Routine",
-        "status": "Allocated",
-        "crossmatch_result": "Compatible",
-        "test_datetime": cm.crossmatch_datetime,
-        "performed_by": cm.performed_by,
-    }
-    for field, value in values.items():
-        set_safe(ba, meta, field, value)
-
-    # Unugyada Matched -> table-ka Blood Allocation
-    target = next((f for f in meta.fields if f.fieldtype == "Table"), None)
-    if target:
-        target_fields = {f.fieldname for f in frappe.get_meta(target.options).fields} - STANDARD
-        for row in matched_rows:
-            data = {}
-            # Haddii Blood Unit la doortay: xogtiisa (barcode, expiry...) soo qaado
-            if row.blood_unit and frappe.db.exists("Blood Unit", row.blood_unit):
-                unit = frappe.db.get_value("Blood Unit", row.blood_unit, "*", as_dict=True) or {}
-                data.update({k: v for k, v in unit.items() if k in target_fields and v not in (None, "")})
-            # Xogta safka Cross Matching
-            data.update({k: v for k, v in row.as_dict().items() if k in target_fields and v not in (None, "")})
-            data = clean_row(frappe.get_meta(target.options), data)
-            if data:
-                ba.append(target.fieldname, data)
-    return ba
-
-
-def find_allocation(cm):
-    return frappe.db.get_value("Blood Allocation",
-                               {"blood_request": cm.blood_request_id, "docstatus": ["<", 2]})
-
-
-def on_cross_matching_update(doc, method=None):
-    """Cross_Matching Save -> haddii unug Matched ah jiro, Blood Allocation samee (hal mar)."""
-    matched = [r for r in (doc.get("cross_matching_detailes") or []) if r.result == "Matched"]
-    if not matched:
-        return  # Unmatched / madhan -> waxba ha samayn
-
-    if not doc.blood_request_id:
-        frappe.msgprint("Buuxi <b>Blood Request ID</b> si Blood Allocation loo sameeyo.", indicator="orange")
-        return
-
-    set_request_status(doc.blood_request_id, 0)
-
-    if find_allocation(doc):
-        return  # horay ayaa loo sameeyay
-
-    ba = build_allocation(doc, matched)
-    ba.flags.ignore_permissions = True
-    ba.flags.ignore_mandatory = True
-    frappe.db.savepoint("blood_allocation")
-    try:
-        ba.insert()
-    except Exception as e:
-        # Cross_Matching ha joojin; Blood Allocation-ka kaliya dib u celi, sababtana sheeg
-        frappe.db.rollback(save_point="blood_allocation")
-        frappe.log_error(frappe.get_traceback(), "Blood Allocation auto-create")
-        frappe.msgprint(f"Blood Allocation lama samayn karin: {e}", indicator="red")
-        return
-
-    set_request_status(doc.blood_request_id, 1)
-    link = frappe.utils.get_link_to_form("Blood Allocation", ba.name)
-    frappe.msgprint(f"Blood Allocation {link} waa la sameeyay ({len(matched)} unug Matched ah).", indicator="green")
-
-
-@frappe.whitelist()
-def make_blood_allocation(source_name):
-    """Badhankii hore (tabs hore oo JS-kii hore wata)."""
-    cm = frappe.get_doc("Cross_Matching", source_name)
-    matched = [r for r in (cm.get("cross_matching_detailes") or []) if r.result == "Matched"]
-    if not matched:
-        frappe.throw("Ma jiro unug Matched ah.")
-    if not cm.blood_request_id:
-        frappe.throw("Buuxi Blood Request ID.")
-    existing = find_allocation(cm)
-    if existing:
-        frappe.throw("Blood Allocation horay ayaa loo sameeyay: "
-                     + frappe.utils.get_link_to_form("Blood Allocation", existing))
-    return build_allocation(cm, matched)
-
-
 # ================================================================
-# Blood Allocation -> Blood Issue (automatic)
-# Marka "Issue Date & Time" la buuxiyo + Save -> Blood Issue (Submit) -> Inventory -1
+# Blood Issue: waxaa sameeya Cross_Matching marka la submit gareeyo (bloodbank/flow.py)
 # ================================================================
 
 def issue_exists(ba):
-    return frappe.db.get_value("Blood Issue",
-                               {"remarks": ["like", f"%{ba.name}%"], "docstatus": ["<", 2]}, "name")
+    filters = {"docstatus": ["<", 2]}
+    if frappe.get_meta("Blood Issue").has_field("blood_allocation"):
+        return (frappe.db.get_value("Blood Issue", dict(filters, blood_allocation=ba.name), "name")
+                or frappe.db.get_value("Blood Issue", dict(filters, remarks=f"Auto: Blood Allocation {ba.name}"), "name"))
+    return frappe.db.get_value("Blood Issue", dict(filters, remarks=["like", f"%{ba.name}%"]), "name")
 
 
 def request_item(blood_request):
@@ -183,18 +70,22 @@ def request_item(blood_request):
     return frappe.db.get_value(table.options, {"parent": blood_request}, "name", order_by="idx asc")
 
 
-def build_issue(ba):
+def build_issue(ba, cross_matching=None, units=None):
+    """Blood Issue cusub oo ka yimid Blood Allocation. `units` = unugyada Matched ah oo keliya."""
     bi = frappe.new_doc("Blood Issue")
     meta = bi.meta
     br = frappe.get_doc("Blood Request", ba.blood_request) if ba.blood_request else frappe._dict()
-    issued = frappe.utils.get_datetime(ba.issue_date_time)
+    issued = frappe.utils.get_datetime(ba.get("issue_date_time") or now_datetime())
 
     values = {
         "patient_id": ba.patient,
         "patient_name": ba.patient_name or br.get("patient_name"),
         "age": br.get("age"),
         "gender": br.get("gender"),
-        "blood_group": br.get("blood_group"),
+        "blood_group": short_bg(br.get("blood_group")),
+        "blood_request": ba.blood_request,
+        "blood_allocation": ba.name,
+        "cross_matching": cross_matching,
         "inpatient_record_no": ba.inpatient_record or br.get("inpatient_record"),
         "ward_bed": ba.ward_bed or br.get("ward_bed"),
         "patient_encounter_no": br.get("patient_encounter"),
@@ -207,7 +98,7 @@ def build_issue(ba):
         "issue_time": issued.time(),
         "issued_by": frappe.session.user,
         "issue_type": ba.priority,
-        "issue_status": "Issued",
+        "issue_status": "Draft",
         "remarks": f"Auto: Blood Allocation {ba.name}",
     }
     for field, value in values.items():
@@ -219,17 +110,19 @@ def build_issue(ba):
     if table:
         child_meta = frappe.get_meta(table.options)
         # Blood Inventory records-ka Allocation-kan (+1) -> safka kasta mid
-        inventories = frappe.get_all("Blood Inventory Allocation Detail",
-                                     filters={"blood_allocation": ba.name},
-                                     pluck="parent", order_by="creation asc") or []
+        from bloodbank.inventory import allocation_entries
+        inventories = allocation_entries(ba.name)
         if not inventories and ba.get("blood_inventory"):
             inventories = [ba.blood_inventory]
-        for i, row in enumerate(ba.get("allocated_blood_units") or []):
+        rows = [r for r in (ba.get("allocated_blood_units") or [])
+                if units is None or r.get("blood_unit") in units]
+        for i, row in enumerate(rows):
             r = row.as_dict()
             data = {
                 "blood_inventory": inventories[i] if i < len(inventories) else (inventories[-1] if inventories else None),
                 "blood_unit": r.get("blood_unit"),
                 "blood_unit_id": r.get("blood_unit"),
+                "unit_number": r.get("blood_unit"),  # Blood Issue Item: Link -> Blood Unit
                 "barcode": r.get("barcode"),
                 "blood_group": r.get("blood_group") or br.get("blood_group"),
                 "blood_component": r.get("component") or r.get("blood_component"),
@@ -248,37 +141,11 @@ def build_issue(ba):
 
 
 def on_allocation_update(doc, method=None):
-    """Issue Date & Time la buuxiyay -> Blood Issue si toos ah (hal mar)."""
-    if not doc.get("issue_date_time") or issue_exists(doc):
-        return
-
-    frappe.db.savepoint("blood_issue")
-    try:
-        bi = build_issue(doc)
-        bi.flags.ignore_permissions = True
-        bi.flags.ignore_mandatory = True
-        bi.insert()
-    except Exception as e:
-        frappe.db.rollback(save_point="blood_issue")
-        frappe.log_error(frappe.get_traceback(), "Blood Issue auto-create")
-        frappe.msgprint(f"Blood Issue lama samayn karin: {e}", indicator="red")
-        return
-
-    link = frappe.utils.get_link_to_form("Blood Issue", bi.name)
-    # Submit -> on_issue_submit -> Blood Inventory -1
-    frappe.db.savepoint("blood_issue_submit")
-    try:
-        bi.submit()
-        frappe.msgprint(f"Blood Issue {link} waa la sameeyay oo la submit gareeyay.", indicator="green")
-    except Exception as e:
-        frappe.db.rollback(save_point="blood_issue_submit")
-        frappe.log_error(frappe.get_traceback(), "Blood Issue auto-submit")
-        frappe.msgprint(f"Blood Issue {link} waa la sameeyay (Draft). Fur oo Submit garee. ({e})",
-                        indicator="orange")
-
-    # Status-ka Allocation -> Issued
-    if doc.meta.get_field("status") and "Issued" in (doc.meta.get_field("status").options or ""):
-        doc.db_set("status", "Issued", update_modified=False)
+    """Draft (ka yimid Lab Result) -> Allocated: Blood Inventory +1 unug kasta."""
+    before = doc.get_doc_before_save()
+    if doc.get("status") == "Allocated" and doc.docstatus < 2 and before and before.get("status") != "Allocated":
+        from bloodbank.inventory import on_allocation_insert
+        on_allocation_insert(doc)
 
 
 # ================================================================
@@ -296,7 +163,9 @@ def short_bg(value):
 
 
 def allocation_of_issue(bi):
-    """Blood Allocation-ka Blood Issue-kan (remarks 'Auto: Blood Allocation BA-..' ama Blood Request)."""
+    """Blood Allocation-ka Blood Issue-kan (link, remarks 'Auto: Blood Allocation BA-..' ama Blood Request)."""
+    if bi.get("blood_allocation") and frappe.db.exists("Blood Allocation", bi.get("blood_allocation")):
+        return frappe.get_doc("Blood Allocation", bi.get("blood_allocation"))
     remarks = bi.get("remarks") or ""
     if "Blood Allocation " in remarks:
         name = remarks.split("Blood Allocation ", 1)[1].split()[0].strip(".,")
@@ -309,6 +178,8 @@ def allocation_of_issue(bi):
 
 
 def request_of_issue(bi):
+    if bi.get("blood_request") and frappe.db.exists("Blood Request", bi.get("blood_request")):
+        return bi.get("blood_request")
     ref = bi.get("request_reference")
     if not ref:
         return None
@@ -325,13 +196,14 @@ def create_transfusion(bi):
         return  # horay ayaa loo sameeyay
 
     ba = allocation_of_issue(bi)
+    if ba and ba.get("status") == "Allocated" and "Issued" in (ba.meta.get_field("status").options or ""):
+        ba.db_set("status", "Issued", update_modified=False)  # Blood Allocation -> Issued
     br_name = (ba and ba.blood_request) or request_of_issue(bi)
     br = frappe.get_doc("Blood Request", br_name) if br_name else frappe._dict()
     rows = bi.get("blood_issue_items") or []
 
-    # Kooxda dhiigga: Blood Issue -> Patient -> safka unugga
-    blood_group = short_bg(bi.get("blood_group")) or short_bg(
-        frappe.db.get_value("Patient", bi.get("patient_id"), "blood_group"))
+    # Kooxda dhiigga: Blood Issue -> Blood Request -> safka unugga (Patient-ka lagama akhriyo)
+    blood_group = short_bg(bi.get("blood_group")) or short_bg(br.get("blood_group"))
     if not blood_group and rows:
         blood_group = short_bg(rows[0].get("blood_group"))
 
@@ -369,7 +241,7 @@ def create_transfusion(bi):
                 if d.get("blood_inventory") else None
             inv = inv or frappe._dict()
             data = {
-                "unit_number": d.get("blood_unit") or inv.blood_unit_id or d.get("blood_inventory"),
+                "unit_number": d.get("unit_number") or d.get("blood_unit") or inv.blood_unit_id or d.get("blood_inventory"),
                 "blood_component": d.get("blood_component") or d.get("component") or inv.blood_component,
                 "component": d.get("blood_component") or d.get("component"),
                 "blood_group": short_bg(d.get("blood_group")) or blood_group,

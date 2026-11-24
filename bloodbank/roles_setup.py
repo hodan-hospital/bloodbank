@@ -39,7 +39,7 @@ MATRIX = {
         0: [(NURSE, "R"), (CASHIER, "R"), (LAB, "RW"), (BANK, "RWC"), (MANAGER, ALL)],
     },
     "Cross_Matching": {
-        0: [(NURSE, "R"), (LAB, "RWC"), (BANK, "R"), (MANAGER, ALL)],
+        0: [(NURSE, "R"), (LAB, "RWCS"), (BANK, "RWCS"), (MANAGER, ALL)],
     },
     "Blood Allocation": {
         0: [(NURSE, "R"), (LAB, "RWCS"), (BANK, "RWCS"), (MANAGER, ALL)],
@@ -202,6 +202,11 @@ def setup_workflow():
         return
     wf = frappe.get_doc("Workflow", WORKFLOW)
     states = {s.state for s in wf.states}
+    if wf.send_email_alert:
+        # the alert attaches a PDF of the Blood Issue, which fails on every step -> off
+        frappe.db.set_value("Workflow", WORKFLOW, "send_email_alert", 0)
+        wf.send_email_alert = 0
+        note(f"Workflow {WORKFLOW}: email alert turned off")
 
     wanted = []
     for (state, action, next_state), roles in TRANSITIONS:

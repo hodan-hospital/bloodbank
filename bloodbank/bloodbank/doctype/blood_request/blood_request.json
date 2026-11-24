@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "format:BR-{YYYY}-{####}",
+ "autoname": "BREQ-.YYYY.-.#####",
  "creation": "2026-10-31 14:00:22.415381",
  "default_view": "List",
  "doctype": "DocType",
@@ -118,8 +118,9 @@
   },
   {
    "fieldname": "blood_group",
-   "fieldtype": "Data",
+   "fieldtype": "Select",
    "label": "Blood Group",
+   "options": "\nA+\nA-\nB+\nB-\nAB+\nAB-\nO+\nO-",
    "read_only": 1
   },
   {
@@ -140,12 +141,14 @@
    "reqd": 1
   },
   {
+   "fetch_from": "practitioner.practitioner_name",
    "fieldname": "practitioner_name",
    "fieldtype": "Data",
    "label": "Requesting Practitioner Name",
    "read_only": 1
   },
   {
+   "fetch_from": "practitioner.department",
    "fieldname": "department",
    "fieldtype": "Link",
    "label": "Requesting Department",
@@ -340,11 +343,11 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-08 11:07:01.544190",
+ "modified": "2026-11-23 17:19:44.222516",
  "modified_by": "Administrator",
  "module": "Bloodbank",
  "name": "Blood Request",
- "naming_rule": "Expression",
+ "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {

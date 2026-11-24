@@ -1,0 +1,196 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "CM-.YYYY.-.#####",
+ "creation": "2026-11-01 10:38:43.089320",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "patient",
+  "patient_name",
+  "age",
+  "gender",
+  "blood_group",
+  "column_break_az8bx",
+  "inpatient_record",
+  "ward_bed",
+  "requesting_doctor",
+  "crossmatch_type",
+  "request_datetime",
+  "column_break_jbhq4",
+  "required_units",
+  "crossmatch_datetime",
+  "performed_by",
+  "status",
+  "section_break_yatgm",
+  "cross_matching_detailes",
+  "lab_result",
+  "blood_request_id",
+  "blood_allocation",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "label": "Patient",
+   "options": "Patient"
+  },
+  {
+   "fetch_from": "patient.first_name",
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Patient Name",
+   "options": "Full Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "patient.p_age",
+   "fieldname": "age",
+   "fieldtype": "Int",
+   "label": "Age ",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "patient.sex",
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Gender",
+   "options": "\nFemale\nMale",
+   "read_only": 1
+  },
+  {
+   "fieldname": "blood_group",
+   "fieldtype": "Select",
+   "label": "Blood Group ",
+   "options": "\nA+\nA-\nB+\nB-\nAB+\nAB-\nO+\nO-"
+  },
+  {
+   "fieldname": "column_break_az8bx",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "inpatient_record",
+   "fieldtype": "Link",
+   "label": "Inpatient Record",
+   "options": "Inpatient Record"
+  },
+  {
+   "fetch_from": "inpatient_record.ward",
+   "fieldname": "ward_bed",
+   "fieldtype": "Data",
+   "label": "Ward / Bed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "requesting_doctor",
+   "fieldtype": "Link",
+   "label": "Requesting Doctor",
+   "options": "Healthcare Practitioner",
+   "reqd": 1
+  },
+  {
+   "fieldname": "crossmatch_type",
+   "fieldtype": "Select",
+   "label": "Crossmatch Type",
+   "options": "Major Crossmatch\nMinor Crossmatch\nImmediate Spin Crossmatch\nAHG (Antihuman Globulin) Crossmatch\nElectronic Crossmatch"
+  },
+  {
+   "fieldname": "request_datetime",
+   "fieldtype": "Datetime",
+   "label": "Request Date & Time"
+  },
+  {
+   "fieldname": "column_break_jbhq4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "required_units",
+   "fieldtype": "Int",
+   "label": "Required Units"
+  },
+  {
+   "fieldname": "crossmatch_datetime",
+   "fieldtype": "Datetime",
+   "label": "Crossmatch Date & Time"
+  },
+  {
+   "fieldname": "performed_by",
+   "fieldtype": "Link",
+   "label": "Performed By",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status"
+  },
+  {
+   "fieldname": "section_break_yatgm",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "cross_matching_detailes",
+   "fieldtype": "Table",
+   "label": "Cross_Matching_Detailes",
+   "options": "Cross_Matching_Detailes"
+  },
+  {
+   "fieldname": "lab_result",
+   "fieldtype": "Link",
+   "label": "Lab Result",
+   "options": "Lab Result"
+  },
+  {
+   "fieldname": "blood_request_id",
+   "fieldtype": "Link",
+   "label": "Blood Request ID",
+   "options": "Blood Request"
+  },
+  {
+   "fieldname": "blood_allocation",
+   "fieldtype": "Link",
+   "label": "Blood Allocation",
+   "options": "Blood Allocation"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Cross_Matching",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-11-23 17:19:45.927379",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "Cross_Matching",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

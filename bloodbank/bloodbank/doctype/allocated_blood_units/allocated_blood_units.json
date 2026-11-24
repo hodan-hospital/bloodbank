@@ -1,0 +1,90 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-11-01 11:49:09.178944",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "blood_unit",
+  "blood_group",
+  "component",
+  "barcode",
+  "expiry_date",
+  "allocation_status",
+  "remarks",
+  "blood_inventory"
+ ],
+ "fields": [
+  {
+   "fetch_from": "blood_inventory.blood_unit_id",
+   "fieldname": "blood_unit",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Blood Unit",
+   "options": "Blood Unit",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "blood_inventory.blood_group",
+   "fieldname": "blood_group",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Blood Group",
+   "options": "A+\nA-\nB+\nB-\nAB+\nAB-\nO+\nO-"
+  },
+  {
+   "fetch_from": "blood_inventory.blood_component",
+   "fieldname": "component",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Component",
+   "options": "Blood Component"
+  },
+  {
+   "fieldname": "barcode",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Barcode"
+  },
+  {
+   "fetch_from": "blood_inventory.expiry_date",
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Expiry Date"
+  },
+  {
+   "fieldname": "allocation_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Allocation Status",
+   "options": "Select\nDraft\nPending\nAllocated\nIssued\nCompleted\nCancelled"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "blood_inventory",
+   "fieldtype": "Link",
+   "label": "Blood Inventory",
+   "options": "Blood Inventory"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-23 16:27:47.719039",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "Allocated Blood Units",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

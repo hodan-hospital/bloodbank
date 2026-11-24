@@ -1,0 +1,132 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-11-09 08:31:36.219180",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "stock_overview_tab",
+  "bank_details_section",
+  "blood_bank",
+  "updated_on",
+  "stock_totals_section",
+  "total_received",
+  "available",
+  "reserved",
+  "issued",
+  "totals_column_break",
+  "transfused",
+  "quarantined",
+  "expired",
+  "discarded",
+  "total_in_bank",
+  "blood_group_details"
+ ],
+ "fields": [
+  {
+   "fieldname": "stock_overview_tab",
+   "fieldtype": "Tab Break",
+   "label": "Stock Overview"
+  },
+  {
+   "fieldname": "bank_details_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "blood_bank",
+   "fieldtype": "Data",
+   "label": "Blood Bank"
+  },
+  {
+   "fieldname": "updated_on",
+   "fieldtype": "Data",
+   "label": "Updated On"
+  },
+  {
+   "fieldname": "stock_totals_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "total_received",
+   "fieldtype": "Int",
+   "label": "Total Received",
+   "read_only": 1
+  },
+  {
+   "fieldname": "available",
+   "fieldtype": "Int",
+   "label": "Available"
+  },
+  {
+   "fieldname": "reserved",
+   "fieldtype": "Int",
+   "label": "Reserved"
+  },
+  {
+   "fieldname": "issued",
+   "fieldtype": "Int",
+   "label": "Issued"
+  },
+  {
+   "fieldname": "totals_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "transfused",
+   "fieldtype": "Data",
+   "label": "Transfused"
+  },
+  {
+   "fieldname": "quarantined",
+   "fieldtype": "Data",
+   "label": "Quarantined"
+  },
+  {
+   "fieldname": "expired",
+   "fieldtype": "Data",
+   "label": "Expired"
+  },
+  {
+   "fieldname": "discarded",
+   "fieldtype": "Data",
+   "label": "Discarded"
+  },
+  {
+   "fieldname": "total_in_bank",
+   "fieldtype": "Data",
+   "label": "Discarded"
+  },
+  {
+   "fieldname": "blood_group_details",
+   "fieldtype": "Table",
+   "label": "Blood Group Details",
+   "options": "Blood Group Stock Detail"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-23 16:28:50.124898",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "Blood Bank Stock Summary",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,79 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-10-31 14:25:02.677175",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "blood_group",
+  "component",
+  "available_units",
+  "expiry_date",
+  "storage_location",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "blood_group",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Blood Group",
+   "options": "\nA+\nA-\nB+\nB-\nAB+\nAB-\nO+\nO-",
+   "reqd": 1
+  },
+  {
+   "fieldname": "component",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Component",
+   "options": "\nWhole Blood\nPacked Red Blood Cells (PRBC)\nPlatelets\nFresh Frozen Plasma (FFP)\nCryoprecipitate",
+   "reqd": 1
+  },
+  {
+   "fieldname": "available_units",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Available Units",
+   "reqd": 1
+  },
+  {
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "\tExpiry Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "storage_location",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Storage Location",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Stock Information",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-23 16:46:31.310192",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "Stock Information",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

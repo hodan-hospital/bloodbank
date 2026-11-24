@@ -1,0 +1,454 @@
+{
+ "_comments": "[]",
+ "_liked_by": "[]",
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "BA-.YYYY.-.#####",
+ "creation": "2026-11-01 10:22:58.374349",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "allocation_information",
+  "allocation_id",
+  "allocation_date_time",
+  "allocation_type",
+  "priority",
+  "status",
+  "column_break_1",
+  "blood_request",
+  "patient",
+  "patient_name",
+  "inpatient_record",
+  "ward_bed",
+  "column_break_2",
+  "requesting_doctor",
+  "required_date_time",
+  "required_units",
+  "allocated_by",
+  "allocation_notes",
+  "storage_information",
+  "allocated_blood_units",
+  "storage_information_current_location_section",
+  "blood_bank_location",
+  "refrigerator__shelf",
+  "column_break_column",
+  "storage_temperature",
+  "transfer_required",
+  "transfer_date",
+  "issue_transfusion_details",
+  "issue_date_time",
+  "issued_to",
+  "issued_to_name",
+  "column_break_4",
+  "transfusion_started",
+  "transfusion_completed",
+  "outcome",
+  "compatibility_check",
+  "crossmatch_result",
+  "performed_by",
+  "column_break_5",
+  "test_date_time",
+  "serological_remarks",
+  "adverse_reactions",
+  "adverse_reaction_reported",
+  "reaction_type",
+  "column_break_6",
+  "reaction_date_time",
+  "reaction_details",
+  "action_taken",
+  "reported_by",
+  "related_documents_section",
+  "related_documents",
+  "notes_section",
+  "notes",
+  "more_information",
+  "created_by",
+  "last_updated_by",
+  "bloodavailability_check",
+  "blood_inventory",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "allocation_information",
+   "fieldtype": "Section Break",
+   "label": "Allocation Information"
+  },
+  {
+   "fieldname": "allocation_id",
+   "fieldtype": "Link",
+   "label": "Allocation ID",
+   "options": "Patient",
+   "reqd": 1
+  },
+  {
+   "fetch_if_empty": 1,
+   "fieldname": "allocation_date_time",
+   "fieldtype": "Datetime",
+   "label": "Allocation Date & Time",
+   "reqd": 1
+  },
+  {
+   "fieldname": "allocation_type",
+   "fieldtype": "Select",
+   "label": "Allocation Type",
+   "options": "Select\nNew Allocation\nReplacement\nTransfer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "Select\nRoutine\nUrgent\nEmergency",
+   "reqd": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Select\nDraft\nPending\nAllocated\nIssued\nCompleted\nCancelled",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "blood_request",
+   "fieldtype": "Link",
+   "label": "Blood Request",
+   "options": "Blood Request",
+   "reqd": 1
+  },
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "label": "Patient",
+   "options": "Patient",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "patient.first_name",
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "label": "Patient Name"
+  },
+  {
+   "fieldname": "inpatient_record",
+   "fieldtype": "Link",
+   "label": "Inpatient Record",
+   "options": "Inpatient Record"
+  },
+  {
+   "fieldname": "ward_bed",
+   "fieldtype": "Link",
+   "label": "Ward / Bed",
+   "options": "Healthcare Service Unit"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "requesting_doctor",
+   "fieldtype": "Link",
+   "label": "Requesting Doctor",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "required_date_time",
+   "fieldtype": "Datetime",
+   "label": "Required Date & Time",
+   "reqd": 1
+  },
+  {
+   "fieldname": "required_units",
+   "fieldtype": "Int",
+   "label": "Required Units"
+  },
+  {
+   "fieldname": "allocated_by",
+   "fieldtype": "Link",
+   "label": "Allocated By",
+   "options": "User"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "allocation_notes",
+   "fieldtype": "Small Text",
+   "label": "Allocation Notes"
+  },
+  {
+   "fieldname": "storage_information",
+   "fieldtype": "Section Break",
+   "label": "Allocated Blood Units"
+  },
+  {
+   "fieldname": "allocated_blood_units",
+   "fieldtype": "Table",
+   "label": "Allocated Blood Units",
+   "options": "Allocated Blood Units"
+  },
+  {
+   "fieldname": "storage_information_current_location_section",
+   "fieldtype": "Section Break",
+   "label": "Storage Information (Current Location)"
+  },
+  {
+   "fieldname": "blood_bank_location",
+   "fieldtype": "Link",
+   "label": "Blood Bank Location",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "refrigerator__shelf",
+   "fieldtype": "Select",
+   "label": "Refrigerator / Shelf",
+   "options": "Select\nRefrigerator 1 Shelf 1\nRefrigerator 1 Shelf 2\nRefrigerator 1 Shelf 3\nRefrigerator 2 Shelf 1\nRefrigerator 2 Shelf 2\nRefrigerator 2 Shelf 3"
+  },
+  {
+   "fieldname": "column_break_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "storage_temperature",
+   "fieldtype": "Select",
+   "label": "Storage Temperature (\u00b0C)",
+   "options": "Select\n1\n2\n3\n4\n5\n6\n7"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "transfer_required",
+   "fieldtype": "Select",
+   "label": "Transfer Required",
+   "options": "Select\nYes\nNo"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "transfer_date",
+   "fieldtype": "Datetime",
+   "label": "Transfer Date"
+  },
+  {
+   "fieldname": "issue_transfusion_details",
+   "fieldtype": "Section Break",
+   "label": "Issue / Transfusion Details"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "issue_date_time",
+   "fieldtype": "Datetime",
+   "label": "Issue Date & Time"
+  },
+  {
+   "allow_on_submit": 1,
+   "fetch_from": "patient.lead_name",
+   "fieldname": "issued_to",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Issued To",
+   "options": "Patient"
+  },
+  {
+   "allow_on_submit": 1,
+   "fetch_from": "patient.first_name",
+   "fieldname": "issued_to_name",
+   "fieldtype": "Data",
+   "label": "Issued To Name",
+   "options": "Patient"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "transfusion_started",
+   "fieldtype": "Datetime",
+   "label": "Transfusion Started"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "transfusion_completed",
+   "fieldtype": "Datetime",
+   "label": "Transfusion Completed"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "outcome",
+   "fieldtype": "Select",
+   "label": "Outcome",
+   "options": "Select\nCompleted\nPartially Completed\nNot Completed\nCancelled"
+  },
+  {
+   "fieldname": "compatibility_check",
+   "fieldtype": "Section Break",
+   "label": "Compatibility Check"
+  },
+  {
+   "fieldname": "crossmatch_result",
+   "fieldtype": "Select",
+   "label": "Crossmatch Result"
+  },
+  {
+   "fieldname": "performed_by",
+   "fieldtype": "Link",
+   "label": "Performed By",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "column_break_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "test_date_time",
+   "fieldtype": "Datetime",
+   "label": "Test Date & Time"
+  },
+  {
+   "fieldname": "serological_remarks",
+   "fieldtype": "Small Text",
+   "label": "Serological Remarks"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "adverse_reactions",
+   "fieldtype": "Section Break",
+   "label": "Adverse Reactions"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "adverse_reaction_reported",
+   "fieldtype": "Check",
+   "label": "Adverse Reaction Reported"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "reaction_type",
+   "fieldtype": "Select",
+   "label": "Reaction Type"
+  },
+  {
+   "fieldname": "column_break_6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "reaction_date_time",
+   "fieldtype": "Datetime",
+   "label": "Reaction Date & Time"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "reaction_details",
+   "fieldtype": "Data",
+   "label": "Reaction Details"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "action_taken",
+   "fieldtype": "Small Text",
+   "label": "Action Taken"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "reported_by",
+   "fieldtype": "Link",
+   "label": "Reported By",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "related_documents_section",
+   "fieldtype": "Section Break",
+   "label": "Related Documents"
+  },
+  {
+   "fieldname": "related_documents",
+   "fieldtype": "Attach",
+   "label": "Related Documents"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "more_information",
+   "fieldtype": "Section Break",
+   "label": "More Information"
+  },
+  {
+   "fieldname": "created_by",
+   "fieldtype": "Link",
+   "label": "Created By",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "last_updated_by",
+   "fieldtype": "Link",
+   "label": "Last Updated By",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "bloodavailability_check",
+   "fieldtype": "Link",
+   "label": "Blood Availability Check",
+   "options": "Blood Availability Check"
+  },
+  {
+   "fieldname": "blood_inventory",
+   "fieldtype": "Link",
+   "label": "Blood Inventory",
+   "options": "Blood Inventory"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Blood Allocation",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-11-23 17:19:45.595639",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "Blood Allocation",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

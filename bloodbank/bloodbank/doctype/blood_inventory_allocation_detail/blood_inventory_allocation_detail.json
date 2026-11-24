@@ -1,0 +1,64 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-11-10 13:38:59.778976",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "blood_allocation",
+  "patient",
+  "allocated_quantity",
+  "allocation_date",
+  "allocation_status",
+  "blood_unit"
+ ],
+ "fields": [
+  {
+   "fieldname": "blood_allocation",
+   "fieldtype": "Link",
+   "label": "Allocation",
+   "options": "Blood Allocation"
+  },
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "label": "Patient",
+   "options": "Patient"
+  },
+  {
+   "fieldname": "allocated_quantity",
+   "fieldtype": "Int",
+   "label": "Allocated Quantity"
+  },
+  {
+   "fieldname": "allocation_date",
+   "fieldtype": "Date",
+   "label": "Allocation Date"
+  },
+  {
+   "fieldname": "allocation_status",
+   "fieldtype": "Data",
+   "label": "Allocation Status"
+  },
+  {
+   "fieldname": "blood_unit",
+   "fieldtype": "Link",
+   "label": "Blood Unit",
+   "options": "Blood Unit"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-23 16:27:48.276309",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "Blood Inventory Allocation Detail",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

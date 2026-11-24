@@ -1,4 +1,4 @@
-// ================= Blood Request — Client Script (hal file) =================
+// ================= Blood Request — blood_request.js =================
 
 const BG = {
 	"A Positive": "A+", "A Negative": "A-", "B Positive": "B+", "B Negative": "B-",
@@ -11,9 +11,16 @@ frappe.ui.form.on("Blood Request", {
 	refresh(frm) {
 		if (frm.is_new()) return;
 
-		// Cashier: Ku dar Donor + Sales Invoice
+		// Donors are added by the cashier on the Sales Invoice (its Patient = the donor),
+		// so the table here is filled automatically and cannot be added to by hand.
+		const donors = frm.fields_dict.donors;
+		if (donors && donors.grid) {
+			donors.grid.cannot_add_rows = true;
+			donors.grid.wrapper.find(".grid-add-row, .grid-add-multiple-rows").hide();
+		}
+
+		// Cashier: Sales Invoice (the donor is chosen there)
 		if (frappe.user.has_role(CASHIER_ROLES)) {
-			add_donor_button(frm);
 			add_invoice_button(frm);
 		}
 
@@ -28,7 +35,7 @@ frappe.ui.form.on("Blood Request", {
 		if (!frm.doc.patient) {
 			frm.set_value({
 				patient_name: "", date_of_birth: "", age: "", gender: "",
-				blood_group: "", allergies: "", inpatient_record: "",
+				allergies: "", inpatient_record: "",
 				ward_bed: "", patient_encounter: "",
 			});
 			return;
@@ -36,7 +43,7 @@ frappe.ui.form.on("Blood Request", {
 
 		// 1. Xogta bukaanka
 		frappe.db.get_value("Patient", frm.doc.patient,
-			["patient_name", "dob", "sex", "blood_group", "allergies", "inpatient_record", "mobile"]
+			["patient_name", "dob", "sex", "allergies", "inpatient_record", "mobile"]
 		).then((r) => {
 			const p = r.message || {};
 			frm.set_value({
@@ -44,7 +51,6 @@ frappe.ui.form.on("Blood Request", {
 				date_of_birth: p.dob,
 				age: p.dob ? moment().diff(p.dob, "years") : "",
 				gender: p.sex,
-				blood_group: p.blood_group,
 				allergies: p.allergies || "No known allergies",
 				inpatient_record: p.inpatient_record || "",
 			});
@@ -73,78 +79,15 @@ frappe.ui.form.on("Blood Request", {
 	},
 });
 
-// Sales Invoice: item-ka kaliya Blood Donor Screening
-frappe.ui.form.on("Sales Invoice", {
-	setup(frm) {
-		frm.set_query("item_code", "items", function () {
-			return { filters: { item_code: "BLOOD DONOR SCREENING" } };
-		});
-	},
-});
-
-// ---------------- Cashier: Ku dar Donor ----------------
-function add_donor_button(frm) {
-	frm.add_custom_button("Ku dar Donor", () => {
-		const d = new frappe.ui.Dialog({
-			title: "Ku dar Donor",
-			fields: [
-				{
-					label: "Donor (Patient)", fieldname: "donor", fieldtype: "Link", options: "Patient", reqd: 1,
-					description: "Raadi donor-ka. Haddii aanu jirin, liiska ka dooro '+ Create a new Patient'",
-					onchange() {
-						const id = d.get_value("donor");
-						if (!id) return;
-						frappe.db.get_value("Patient", id, ["patient_name", "blood_group", "mobile"]).then((r) => {
-							const p = r.message || {};
-							d.set_values({
-								donor_name: p.patient_name || "",
-								blood_group: BG[p.blood_group] || p.blood_group || "",
-								contact_no: p.mobile || "",
-							});
-						});
-					},
-				},
-				{ label: "Donor Name", fieldname: "donor_name", fieldtype: "Data", read_only: 1 },
-				{ label: "Blood Group", fieldname: "blood_group", fieldtype: "Data", read_only: 1 },
-				{ label: "Contact No", fieldname: "contact_no", fieldtype: "Data", read_only: 1 },
-				{ label: "Remarks", fieldname: "remarks", fieldtype: "Data" },
-			],
-			primary_action_label: "Ku dar",
-			primary_action(v) {
-				if (v.donor === frm.doc.patient) {
-					frappe.msgprint("Donor-ku ma noqon karo bukaanka laftiisa.");
-					return;
-				}
-				if ((frm.doc.donors || []).some((r) => r.donor === v.donor)) {
-					frappe.msgprint("Donor-kan horay ayuu ugu jiray request-kan.");
-					return;
-				}
-				frm.add_child("donors", {
-					donor: v.donor, donor_name: v.donor_name,
-					blood_group: v.blood_group, contact_no: v.contact_no, remarks: v.remarks,
-				});
-				frm.refresh_field("donors");
-				d.hide();
-				frm.save().then(() => {
-					if (!frm.is_dirty()) frappe.show_alert({ message: v.donor_name + " waa la daray", indicator: "green" });
-				});
-			},
-		});
-		d.show();
-	}, "Donor");
-}
+// Sales Invoice (item-ka Blood Donor Screening): bloodbank/public/js/sales_invoice.js
 
 // ---------------- Cashier: Create > Sales Invoice ----------------
+// The cashier picks the donor as the Patient of the invoice; saving the invoice adds
+// him to Donors here (bloodbank/lab.py -> sync_donor). The recipient pays.
 function add_invoice_button(frm) {
 	frm.add_custom_button(__("Sales Invoice"), async function () {
 		if (!frm.doc.patient) { frappe.msgprint(__("Please select a Patient first.")); return; }
 		if (!frm.doc.company) { frappe.msgprint(__("Please select a Company first.")); return; }
-
-		const donors = frm.doc.donors || [];
-		if (!donors.length) {
-			frappe.msgprint("Marka hore ku dar donor: <b>Donor ▾ → Ku dar Donor</b>.");
-			return;
-		}
 
 		// Customer-ka bukaanka (isagaa lacagta bixinaya)
 		const rp = (await frappe.db.get_value("Patient", frm.doc.patient, ["customer"])).message || {};
@@ -153,36 +96,30 @@ function add_invoice_button(frm) {
 			return;
 		}
 
-		const make = (donor) => {
-			frappe.model.with_doctype("Sales Invoice", function () {
-				const si = frappe.model.get_new_doc("Sales Invoice");
+		frappe.model.with_doctype("Sales Invoice", function () {
+			const si = frappe.model.get_new_doc("Sales Invoice");
 
-				si.patient = donor.donor;                 // bidix = donor
-				si.patient_name = donor.donor_name;
-				si.customer = rp.customer;                // lacagta = bukaanka
-				si.bill_to_patient = frm.doc.patient;     // midig = bukaanka
-				si.is_inpatient = 1;
-				si.blood_request_id = frm.doc.name;
-				si.ref_practitioner = frm.doc.practitioner || "";
-				si.medical_department = frm.doc.department || "";
-				si.company = frm.doc.company;
-				si.so_type = "Cashiers";
-				si.cost_center = "Main - HH";
+			si.customer = rp.customer;                // lacagta = bukaanka
+			si.bill_to_patient = frm.doc.patient;     // midig = bukaanka
+			si.is_inpatient = 1;
+			si.blood_request_id = frm.doc.name;
+			si.ref_practitioner = frm.doc.practitioner || "";
+			si.medical_department = frm.doc.department || "";
+			si.company = frm.doc.company;
+			si.so_type = "Cashiers";
+			si.cost_center = "Main - HH";
 
-				frappe.model.add_child(si, "items");
-				frappe.set_route("Form", "Sales Invoice", si.name);
+			frappe.model.add_child(si, "items");
+			frappe.set_route("Form", "Sales Invoice", si.name);
 
-				setTimeout(() => {
-					if (cur_frm && cur_frm.doctype === "Sales Invoice") {
-						const row = (cur_frm.doc.items || [])[0];
-						if (row) frappe.model.set_value(row.doctype, row.name, "item_code", "Blood Donor Screening");
-						if (cur_frm.doc.customer !== rp.customer) cur_frm.set_value("customer", rp.customer);
-					}
-				}, 1000);
-			});
-		};
-
-		pick_donor(donors, make, "Samee Invoice");
+			setTimeout(() => {
+				if (cur_frm && cur_frm.doctype === "Sales Invoice") {
+					const row = (cur_frm.doc.items || [])[0];
+					if (row) frappe.model.set_value(row.doctype, row.name, "item_code", "Blood Donor Screening");
+					frappe.show_alert({ message: __("Select the donor in the Patient field"), indicator: "blue" }, 8);
+				}
+			}, 1000);
+		});
 	}, __("Create"));
 }
 
@@ -191,7 +128,7 @@ function add_sample_collection_button(frm) {
 	if (!["Payment Received", "Lab Testing"].includes(frm.doc.status)) return;
 
 	const donors = frm.doc.donors || [];
-	if (!donors.length) return;
+	if (!donors.length) return; // no donor invoice yet
 
 	frm.add_custom_button("Sample Collection", () => {
 		const make = async (donor) => {
@@ -204,10 +141,11 @@ function add_sample_collection_button(frm) {
 
 			frappe.model.with_doctype("Sample Collection", () => {
 				const sc = frappe.model.get_new_doc("Sample Collection");
-				sc.blood_request = frm.doc.name;
+				sc.blood_request_id = frm.doc.name;
+				sc.for_patient = frm.doc.patient; // recipient (bukaanka dhiigga loo doonayo)
 				sc.company = frm.doc.company;
 				sc.practitioner = frm.doc.practitioner || "";
-				if (inv.length) sc.ref_invoice = inv[0].name;
+				if (inv.length) sc.reff_invoice = inv[0].name;
 				frappe.set_route("Form", "Sample Collection", sc.name);
 
 				// Patient = donor (si age, gender iwm. si toos ah u soo baxaan)
@@ -234,3 +172,43 @@ function pick_donor(donors, callback, action_label) {
 		action_label
 	);
 }
+
+
+// ---------------- Stock: Blood Inventory-ga ka akhri inta yaalla ----------------
+const BR_ITEM = "Blood Request Item"; // <- magaca child doctype-ka items-ka (hubi)
+
+function bb_fetch_stock(frm, cdt, cdn) {
+	const row = locals[cdt][cdn];
+	const bg = row.blood_group || frm.doc.blood_group;
+	if (!bg || !row.blood_component) {
+		frappe.model.set_value(cdt, cdn, "available_units", 0);
+		return;
+	}
+	frappe.call({
+		method: "bloodbank.bloodbank.doctype.blood_request.blood_request.get_available_units",
+		args: { blood_group: bg, component: row.blood_component },
+	}).then((r) => {
+		const n = r.message || 0;
+		frappe.model.set_value(cdt, cdn, "available_units", n);
+		if (n <= 0) {
+			frappe.show_alert({ message: `${bg} ${row.blood_component}: stock ma jiro (0)`, indicator: "red" });
+		} else if (row.units_requested && n < row.units_requested) {
+			frappe.show_alert({ message: `${n} unit keliya ayaa yaalla, ${row.units_requested} ayaa la dalbaday`, indicator: "orange" });
+		} else {
+			frappe.show_alert({ message: `Stock: ${n} units ayaa yaalla`, indicator: "green" });
+		}
+	});
+}
+
+frappe.ui.form.on(BR_ITEM, {
+	blood_component: bb_fetch_stock,
+	blood_group: bb_fetch_stock,
+	units_requested: bb_fetch_stock,
+});
+
+frappe.ui.form.on("Blood Request", {
+	// Kooxda bukaanka marka la beddelo -> saf kasta dib u xisaabi
+	blood_group(frm) {
+		(frm.doc.items || []).forEach((r) => bb_fetch_stock(frm, r.doctype, r.name));
+	},
+});

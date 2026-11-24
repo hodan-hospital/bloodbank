@@ -1,0 +1,291 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "BT-.YYYY.-.#####",
+ "creation": "2026-10-31 15:06:23.821944",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "transfusion_information_section",
+  "patient",
+  "patient_name",
+  "column_break_843xp",
+  "age",
+  "blood_group",
+  "column_break_6glmb",
+  "units",
+  "ward_bed",
+  "column_break_b3dcb",
+  "date",
+  "section_break_hc0bl",
+  "blood_request",
+  "transfusion_type",
+  "clinical_indication",
+  "transfusion_status",
+  "requested_by",
+  "authorized_by",
+  "performed_by",
+  "start_time",
+  "end_time",
+  "section_break_w3jjn",
+  "remarks",
+  "transfusion_components_section",
+  "components",
+  "pre_vitals_section",
+  "pre_temp",
+  "column_break_rke45",
+  "pre_pulse",
+  "column_break_x95sb",
+  "pre_bp",
+  "post_vitals_section",
+  "post_temp",
+  "column_break_4fikc",
+  "post_pulse",
+  "column_break_lki5c",
+  "post_bp",
+  "blood_allocation",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "transfusion_information_section",
+   "fieldtype": "Section Break",
+   "label": "Transfusion Information"
+  },
+  {
+   "description": "Patient receiving the transfusion",
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": " Patient",
+   "options": "Patient",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "patient.first_name",
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "label": "Patient Name"
+  },
+  {
+   "fieldname": "column_break_843xp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "patient.p_age",
+   "fieldname": "age",
+   "fieldtype": "Int",
+   "label": "Age"
+  },
+  {
+   "fieldname": "blood_group",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Blood Group",
+   "options": "A+\nA-\nB+\nB-\nAB+\nAB-\nO+\nO-",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_6glmb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "units",
+   "fieldtype": "Float",
+   "label": "Units"
+  },
+  {
+   "fieldname": "ward_bed",
+   "fieldtype": "Link",
+   "label": "Ward / Bed",
+   "options": "Healthcare Service Unit"
+  },
+  {
+   "fieldname": "column_break_b3dcb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date"
+  },
+  {
+   "fieldname": "section_break_hc0bl",
+   "fieldtype": "Section Break",
+   "label": "Medical Details"
+  },
+  {
+   "fieldname": "blood_request",
+   "fieldtype": "Link",
+   "label": "Blood Request",
+   "options": "Blood Request"
+  },
+  {
+   "fieldname": "transfusion_type",
+   "fieldtype": "Select",
+   "label": "Transfusion Type",
+   "options": "Therapeutic\nEmergency\nIntraoperative"
+  },
+  {
+   "fieldname": "clinical_indication",
+   "fieldtype": "Small Text",
+   "label": "Clinical Indication"
+  },
+  {
+   "fieldname": "transfusion_status",
+   "fieldtype": "Select",
+   "label": "Transfusion Status",
+   "options": "Pending\nIn Progress\nCompleted\nCancelled"
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested By",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "authorized_by",
+   "fieldtype": "Link",
+   "label": "Authorized By",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "performed_by",
+   "fieldtype": "Link",
+   "label": "Performed By",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "start_time",
+   "fieldtype": "Datetime",
+   "label": "Start Time"
+  },
+  {
+   "fieldname": "end_time",
+   "fieldtype": "Datetime",
+   "label": "End Time"
+  },
+  {
+   "fieldname": "section_break_w3jjn",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "transfusion_components_section",
+   "fieldtype": "Section Break",
+   "label": "Transfusion Components"
+  },
+  {
+   "fieldname": "components",
+   "fieldtype": "Table",
+   "label": "Components",
+   "options": "Transfusion Component"
+  },
+  {
+   "fieldname": "pre_vitals_section",
+   "fieldtype": "Section Break",
+   "label": "Pre-Transfusion Vitals"
+  },
+  {
+   "fieldname": "pre_temp",
+   "fieldtype": "Float",
+   "label": "Temperature"
+  },
+  {
+   "fieldname": "column_break_rke45",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pre_pulse",
+   "fieldtype": "Int",
+   "label": "Pulse"
+  },
+  {
+   "fieldname": "column_break_x95sb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pre_bp",
+   "fieldtype": "Data",
+   "label": "Blood Pressure"
+  },
+  {
+   "fieldname": "post_vitals_section",
+   "fieldtype": "Section Break",
+   "label": "Post-Transfusion Vitals"
+  },
+  {
+   "fieldname": "post_temp",
+   "fieldtype": "Float",
+   "label": "Temperature"
+  },
+  {
+   "fieldname": "column_break_4fikc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "post_pulse",
+   "fieldtype": "Int",
+   "label": "Pulse"
+  },
+  {
+   "fieldname": "column_break_lki5c",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "post_bp",
+   "fieldtype": "Data",
+   "label": "Blood Pressure"
+  },
+  {
+   "fieldname": "blood_allocation",
+   "fieldtype": "Link",
+   "label": "Blood Allocation",
+   "options": "Blood Allocation"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Blood Transfusion",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-11-23 17:19:45.282137",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "Blood Transfusion",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "track_seen": 1,
+ "track_views": 1
+}

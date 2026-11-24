@@ -58,6 +58,30 @@ def child_table(doctype, child_doctype):
     return None
 
 
+def component_name(value):
+    """Blood Component ID (Link) -> magaca (Blood Inventory.blood_component waa Select magacyo ah)."""
+    if value and frappe.db.exists("Blood Component", value):
+        return frappe.db.get_value("Blood Component", value, "component_name") or value
+    return value
+
+
+def allocation_remark(name):
+    return f"Auto: Blood Allocation {name}"
+
+
+def allocation_entries(name):
+    """Blood Inventory records-ka (+1) ee Blood Allocation-kan, kii hore ugu horreeya."""
+    names = frappe.get_all("Blood Inventory", filters={"remarks": allocation_remark(name), "docstatus": ["<", 2]},
+                           pluck="name", order_by="creation asc")
+    detail = "Blood Inventory Allocation Detail"
+    if child_table("Blood Inventory", detail):
+        for parent in frappe.get_all(detail, filters={"blood_allocation": name, "parenttype": "Blood Inventory"},
+                                     pluck="parent", order_by="creation asc"):
+            if parent not in names:
+                names.append(parent)
+    return names
+
+
 def make_entry(units, values, allocation_row=None):
     """Hal record Blood Inventory (units = +1 ama -1)."""
     inv = frappe.new_doc("Blood Inventory")
@@ -107,17 +131,19 @@ def safe_run(fn, doc, title):
 # ---------------------------------------------------------------- Blood Allocation -> +1
 
 def _allocation_in(ba):
-    detail = "Blood Inventory Allocation Detail"
-    if frappe.db.exists(detail, {"blood_allocation": ba.name}):
+    if ba.get("status") == "Draft":
+        return  # Draft (Lab Result): unugyada weli lama dooran -> xisaabi marka uu noqdo Allocated
+    if allocation_entries(ba.name):
         return  # horay ayaa loo xisaabiyay
 
-    rows = ba.get("allocated_blood_units") or []
+    rows = [r for r in (ba.get("allocated_blood_units") or []) if first(r, ["blood_unit", "barcode"])]
     for row in rows:
         values = {
             "blood_group": first(row, ["blood_group"]) or ba.get("blood_group"),
-            "blood_component": first(row, ["component", "blood_component"]),
+            "blood_component": component_name(first(row, ["component", "blood_component"])),
             "blood_unit_id": first(row, ["blood_unit", "barcode"]),
             "expiry_date": row.get("expiry_date"),
+            "remarks": allocation_remark(ba.name),  # sidan ayaa lagu helaa records-ka Allocation-kan
             "blood_request": ba.get("blood_request"),
             "recipient": ba.get("patient"),
             "cross_matching": ba.get("cross_matching") or frappe.db.get_value(
@@ -146,8 +172,7 @@ def on_allocation_insert(doc, method=None):
 
 def on_allocation_trash(doc, method=None):
     """Blood Allocation la tirtiray -> +1-yadiisa ka saar."""
-    for parent in frappe.get_all("Blood Inventory Allocation Detail",
-                                 filters={"blood_allocation": doc.name}, pluck="parent"):
+    for parent in allocation_entries(doc.name):
         remove_entry(parent)
 
 
@@ -164,8 +189,8 @@ def _issue_out(bi):
         for _ in range(qty):
             make_entry(-1, {
                 "blood_group": first(row, ["blood_group"]) or bi.get("blood_group"),
-                "blood_component": first(row, ["blood_component", "component"]),
-                "blood_unit_id": first(row, ["blood_unit", "blood_unit_id", "barcode"]),
+                "blood_component": component_name(first(row, ["blood_component", "component"])),
+                "blood_unit_id": first(row, ["unit_number", "blood_unit", "blood_unit_id", "barcode"]),
                 "recipient": bi.get("patient_id"),
                 "blood_issue": bi.name,
                 "issue_status": pick("Blood Inventory", "issue_status", ["Issued"]),

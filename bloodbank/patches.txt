@@ -1,0 +1,3 @@
+bloodbank.patches.move_lab_integration
+bloodbank.patches.disable_conflicting_scripts
+bloodbank.patches.move_scripts_to_app

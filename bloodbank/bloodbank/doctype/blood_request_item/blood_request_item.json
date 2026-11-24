@@ -1,0 +1,65 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-10-31 11:51:11.617006",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "blood_component",
+  "blood_group",
+  "units_requested",
+  "priority",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "blood_component",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Blood Component",
+   "options": "\nWhole Blood\nPacked Red Blood Cells (PRBC)\nPlatelets\nFresh Frozen Plasma (FFP)\nCryoprecipitate",
+   "reqd": 1
+  },
+  {
+   "fieldname": "blood_group",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Blood Group",
+   "options": "\nA+\nA-\nB+\nB-\nAB+\nAB-\nO+\nO-"
+  },
+  {
+   "fieldname": "units_requested",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Units Requested",
+   "reqd": 1
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Priority",
+   "options": "\nRoutine\nUrgent\nEmergency"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "in_list_view": 1,
+   "label": "Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-23 16:27:48.867970",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "Blood Request Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

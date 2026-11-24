@@ -1,0 +1,193 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "BAC - .#####",
+ "creation": "2026-10-31 14:10:24.158866",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "patient",
+  "patient_namee",
+  "sex",
+  "column_break",
+  "dob",
+  "blood_group",
+  "mobile",
+  "section_break_qeafh",
+  "details_section",
+  "blood_request",
+  "blood_component",
+  "units_requested",
+  "column_break_8bthh",
+  "request_date",
+  "checked_by",
+  "checked_on",
+  "availability_status",
+  "column_break_y9na2",
+  "units_available",
+  "remarks",
+  "column_break_b2gmj",
+  "stock_information"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "in_list_view": 1,
+   "label": "Naming Series",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "label": "Patient",
+   "options": "Patient",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "patient.first_name",
+   "fieldname": "patient_namee",
+   "fieldtype": "Data",
+   "label": "Patient Name"
+  },
+  {
+   "fetch_from": "patient.sex",
+   "fieldname": "sex",
+   "fieldtype": "Data",
+   "label": "Gender"
+  },
+  {
+   "fieldname": "column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "patient.dob",
+   "fieldname": "dob",
+   "fieldtype": "Date",
+   "label": "Date of Birth"
+  },
+  {
+   "fieldname": "blood_group",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Blood Group",
+   "options": "\nA+\nA-\nB+\nB-\nAB+\nAB-\nO+\nO-"
+  },
+  {
+   "fetch_from": "patient.mobile",
+   "fieldname": "mobile",
+   "fieldtype": "Data",
+   "label": "Phone"
+  },
+  {
+   "fieldname": "section_break_qeafh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "blood_request",
+   "fieldtype": "Link",
+   "label": "Blood Request",
+   "options": "Blood Request",
+   "reqd": 1
+  },
+  {
+   "fieldname": "blood_component",
+   "fieldtype": "Select",
+   "label": "Blood Component",
+   "options": "\nWhole Blood\nPacked Red Blood Cells (PRBC)\nPlatelets\nFresh Frozen Plasma (FFP)\nCryoprecipitate"
+  },
+  {
+   "fieldname": "units_requested",
+   "fieldtype": "Int",
+   "label": "Units Requested"
+  },
+  {
+   "fieldname": "column_break_8bthh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "request_date",
+   "fieldtype": "Datetime",
+   "label": "Request Date"
+  },
+  {
+   "fieldname": "checked_by",
+   "fieldtype": "Link",
+   "label": "Checked By",
+   "options": "User"
+  },
+  {
+   "fieldname": "checked_on",
+   "fieldtype": "Datetime",
+   "label": "Checked On",
+   "reqd": 1
+  },
+  {
+   "default": "Pending",
+   "fieldname": "availability_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Availability Status",
+   "options": "\nPending\nAvailable\nNot Available",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_y9na2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "units_available",
+   "fieldtype": "Int",
+   "label": "Units Available"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "column_break_b2gmj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "stock_information",
+   "fieldtype": "Table",
+   "label": "Stock Information",
+   "options": "Stock Information"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-23 16:46:30.740871",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "Blood Availability Check",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

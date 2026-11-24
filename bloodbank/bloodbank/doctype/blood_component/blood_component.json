@@ -1,0 +1,98 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-10-31 14:50:26.451607",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "component_information_section",
+  "component_name",
+  "component_code",
+  "description",
+  "component_type",
+  "storage_information_section",
+  "storage_temperature",
+  "shelf_life_days",
+  "status",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "component_information_section",
+   "fieldtype": "Section Break",
+   "label": "Component Information"
+  },
+  {
+   "fieldname": "component_name",
+   "fieldtype": "Data",
+   "label": "Component Name"
+  },
+  {
+   "fieldname": "component_code",
+   "fieldtype": "Data",
+   "label": "Component Code"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description"
+  },
+  {
+   "fieldname": "component_type",
+   "fieldtype": "Data",
+   "label": "Component Type",
+   "options": "\nWhole Blood\nRed Blood Cells\nPlatelets\nPlasma\nCryoprecipitate"
+  },
+  {
+   "fieldname": "storage_information_section",
+   "fieldtype": "Data",
+   "label": "Storage Information"
+  },
+  {
+   "fieldname": "storage_temperature",
+   "fieldtype": "Data",
+   "label": "Storage Temperature"
+  },
+  {
+   "fieldname": "shelf_life_days",
+   "fieldtype": "Data",
+   "label": "Shelf Life (Days)"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Data",
+   "label": "Status",
+   "options": "Active\n Inactive"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Data",
+   "label": "Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-23 16:27:50.467520",
+ "modified_by": "Administrator",
+ "module": "Bloodbank",
+ "name": "Blood Component",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
